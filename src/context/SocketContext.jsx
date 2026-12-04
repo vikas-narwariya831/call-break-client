@@ -21,7 +21,7 @@ export const SocketProvider = ({ children }) => {
         : 'https://call-break-server.vercel.app'
     );
     const newSocket = io(socketUrl, {
-      transports: ['websocket', 'polling']
+      transports: ['polling', 'websocket']
     });
 
     newSocket.on('connect', () => {
