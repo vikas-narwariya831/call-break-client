@@ -505,10 +505,15 @@ button.hud-chip:hover { border-color: #d9b566; }
   opacity: 0;
   animation: dealFlight 0.45s ease-out forwards;
 }
-.deal-flight--left { --x: -42vw; --y: -4vh; --r: -200deg; }
-.deal-flight--right { --x: 42vw; --y: -4vh; --r: 200deg; }
-.deal-flight--top { --x: 0px; --y: -36vh; --r: 180deg; }
-.deal-flight--bottom { --x: 0px; --y: 40vh; --r: -180deg; }
+/* Targets are the seats: the table stops growing at 1024px, so cap the side distance */
+.deal-flight { --side: calc(min(50vw - 24px, 512px) - 46px); }
+.deal-flight--left { --x: calc(-1 * var(--side)); --y: -18dvh; --r: -200deg; }
+.deal-flight--right { --x: var(--side); --y: -18dvh; --r: 200deg; }
+.deal-flight--top { --x: 0px; --y: calc(90px - 50dvh); --r: 180deg; }
+.deal-flight--bottom { --x: 0px; --y: calc(50dvh - 210px); --r: -180deg; }
+@media (min-width: 640px) {
+  .deal-flight--left, .deal-flight--right { --y: -5dvh; }
+}
 @keyframes dealFlight {
   0% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
   85% { opacity: 1; }
