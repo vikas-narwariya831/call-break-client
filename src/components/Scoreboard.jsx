@@ -2,6 +2,7 @@ import React from 'react';
 import { Trophy, ArrowRight, RotateCcw, X } from 'lucide-react';
 import clsx from 'clsx';
 import { cardAudio } from '../utils/audio';
+import { Avatar } from './Avatar';
 
 export const Scoreboard = ({
   roundHistory = [],
@@ -16,7 +17,7 @@ export const Scoreboard = ({
 }) => {
   return (
     <div className="fixed inset-0 bg-black/85 backdrop-blur-lg flex items-center justify-center p-4 z-50 animate-in fade-in duration-200 select-none">
-      <div className="bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950 border-2 border-amber-500/30 rounded-3xl p-6 sm:p-8 max-w-2xl w-full shadow-2xl flex flex-col max-h-[90vh] overflow-y-auto">
+      <div className="bid-panel p-4 sm:p-6 max-w-2xl w-full flex flex-col max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-white/10">
           <div className="flex items-center gap-3">
@@ -25,10 +26,10 @@ export const Scoreboard = ({
             </div>
             <div>
               <h2 className="text-xl sm:text-2xl font-black text-white">
-                {isGameOver ? 'Game Over - Final Results 🏆' : isRoundEnd ? 'Round Completed!' : 'Scorecard'}
+                {isGameOver ? 'Final Results' : isRoundEnd ? 'Round Complete' : 'Scorecard'}
               </h2>
               <p className="text-xs text-amber-300 font-medium">
-                Official Call Break Points & ⭕ Circle Sheet
+                (bid / won) and points for every round
               </p>
             </div>
           </div>
@@ -45,47 +46,32 @@ export const Scoreboard = ({
           )}
         </div>
 
-        {/* Players Summary Leaderboard Cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 my-5">
-          {players.map((p, i) => {
-            const isLeader = totalScores[i] === Math.max(...totalScores) && totalScores[i] > 0;
-            return (
-              <div
-                key={i}
-                className={clsx(
-                  'p-3.5 rounded-2xl border text-center transition-all relative overflow-hidden',
-                  isLeader
-                    ? 'bg-amber-500/15 border-amber-400 shadow-lg shadow-amber-500/20 ring-1 ring-amber-400'
-                    : 'bg-slate-800/40 border-white/5'
-                )}
-              >
-                {isLeader && (
-                  <span className="text-[9px] uppercase tracking-wider font-black text-amber-400 block mb-1">
-                    ★ LEADER
+        {/* Standings, best first */}
+        <ol className="my-4 space-y-2 shrink-0">
+          {players
+            .map((p, i) => ({ p, i }))
+            .sort((a, b) => totalScores[b.i] - totalScores[a.i])
+            .map(({ p, i }) => {
+              const isLeader = roundHistory.length > 0 && totalScores[i] === Math.max(...totalScores);
+              const rank = 1 + totalScores.filter(score => score > totalScores[i]).length;
+              return (
+                <li key={i} className={clsx('rank-row', isLeader && 'rank-row--first')}>
+                  <span className="w-6 text-center font-black text-amber-300">{isLeader ? '👑' : rank}</span>
+                  <div className="portrait portrait--small">
+                    <Avatar name={p?.name} className="portrait-face" />
+                  </div>
+                  <span className="min-w-0 flex-1 truncate text-sm font-bold text-stone-100">
+                    {p?.name || `Seat ${i + 1}`}
                   </span>
-                )}
-                <div className="text-xs font-bold text-slate-200 truncate">
-                  {p?.name || `Seat ${i + 1}`}
-                </div>
-                <div className="text-2xl sm:text-3xl font-black text-white my-1 tracking-tight">
-                  {totalScores[i]}
-                </div>
-                <div className="flex items-center justify-center gap-1 text-[11px] text-slate-400 font-medium">
-                  {totalCircles[i] > 0 ? (
-                    <span className="flex items-center text-rose-400 font-black">
-                      <span className="text-sm mr-0.5">⭕</span> {totalCircles[i]} Circles
-                    </span>
-                  ) : (
-                    <span className="text-emerald-400">0 Circles</span>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
+                  {totalCircles[i] > 0 && <span className="text-xs font-bold text-rose-400">⭕ {totalCircles[i]}</span>}
+                  <span className="w-14 text-right text-xl font-black text-white">{totalScores[i]}</span>
+                </li>
+              );
+            })}
+        </ol>
 
         {/* Round by Round Details Sheet */}
-        <div className="flex-1 overflow-x-auto border border-white/10 rounded-2xl bg-slate-950/70 p-3 shadow-inner">
+        <div className="shrink-0 overflow-x-auto border border-white/10 rounded-2xl bg-slate-950/70 p-3 shadow-inner">
           <table className="w-full text-xs text-left">
             <thead>
               <tr className="border-b border-white/10 text-slate-400 font-bold">
@@ -135,6 +121,12 @@ export const Scoreboard = ({
           </table>
         </div>
 
+        {(isRoundEnd || isGameOver) && !isHost && (
+          <p className="mt-5 text-center text-xs font-semibold text-slate-400">
+            Waiting for the host to {isGameOver ? 'start a new match' : 'deal the next round'}...
+          </p>
+        )}
+
         {/* Action Button for Round End or Game Over */}
         {(isRoundEnd || isGameOver) && isHost && (
           <div className="mt-5">
@@ -143,7 +135,7 @@ export const Scoreboard = ({
                 cardAudio.playDealSwoosh();
                 onNextRound();
               }}
-              className="w-full py-4 bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-black rounded-xl text-base flex items-center justify-center gap-2 shadow-xl shadow-emerald-500/20 transition-transform active:scale-95"
+              className="brass-button w-full py-3.5 flex items-center justify-center gap-2"
             >
               {isGameOver ? (
                 <>

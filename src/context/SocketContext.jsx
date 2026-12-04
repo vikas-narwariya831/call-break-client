@@ -31,6 +31,11 @@ export const SocketProvider = ({ children }) => {
 
     newSocket.on('disconnect', () => {
       setConnected(false);
+      // The server gives our seat to a bot on disconnect, so the old table is dead
+      setGameState(null);
+      setRoomId('');
+      setMySeatIndex(-1);
+      setErrorMsg('Connection lost. Please create or join a room again.');
     });
 
     newSocket.on('game_state_update', (state) => {
@@ -38,15 +43,6 @@ export const SocketProvider = ({ children }) => {
       if (state.mySeatIndex !== undefined && state.mySeatIndex !== -1) {
         setMySeatIndex(state.mySeatIndex);
       }
-    });
-
-    newSocket.on('room_sync', (state) => {
-      setGameState(prevState => ({
-        ...prevState,
-        ...state,
-        myHand: prevState?.myHand || state.myHand,
-        legalMoveIds: prevState?.legalMoveIds || state.legalMoveIds
-      }));
     });
 
     setSocket(newSocket);

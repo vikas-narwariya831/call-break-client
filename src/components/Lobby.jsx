@@ -1,7 +1,29 @@
 import React, { useState } from 'react';
-import { Bot, Users, Play, ShieldAlert, Sparkles, Copy, Check } from 'lucide-react';
+import { ShieldAlert, Copy, Check, Play } from 'lucide-react';
 import clsx from 'clsx';
 import { cardAudio } from '../utils/audio';
+import { Avatar } from './Avatar';
+import { Card } from './Card';
+
+const SHOWCASE = ['♥', '♣', '♠', '♦'];
+
+const Logo = () => (
+  <div className="flex flex-col items-center">
+    <div className="flex justify-center mb-2">
+      {SHOWCASE.map((suit, i) => (
+        <div
+          key={suit}
+          className="-mx-2.5"
+          style={{ transform: `translateY(${Math.abs(i - 1.5) * 7}px) rotate(${(i - 1.5) * 12}deg)` }}
+        >
+          <Card card={{ rank: 'A', suit }} height={86} />
+        </div>
+      ))}
+    </div>
+    <h1 className="game-logo">CALL BREAK</h1>
+    <p className="text-[11px] tracking-[0.4em] uppercase text-amber-200/70">Lakdi · Turap</p>
+  </div>
+);
 
 export const Lobby = ({
   playerName,
@@ -16,73 +38,42 @@ export const Lobby = ({
 }) => {
   const [joinCode, setJoinCode] = useState('');
   const [copied, setCopied] = useState(false);
-  const [vsBots, setVsBots] = useState(true);
+  const [rounds, setRounds] = useState(5);
 
   const handleCopyCode = () => {
-    if (roomId) {
-      cardAudio.playClick();
-      navigator.clipboard.writeText(roomId);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    }
+    cardAudio.playClick();
+    navigator.clipboard.writeText(roomId);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const create = (vsBots) => {
+    cardAudio.playDealSwoosh();
+    onCreateRoom(playerName, vsBots, rounds);
   };
 
   const isHost = gameState?.hostId && gameState?.players[mySeatIndex]?.id === gameState?.hostId;
 
-  // In Room view (Waiting for game to start)
+  // Waiting room
   if (roomId && gameState) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen p-4 text-center animate-in fade-in select-none bg-slate-950">
-        <div className="bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-amber-500/30 rounded-3xl p-8 max-w-lg w-full shadow-2xl backdrop-blur-xl">
-          <div className="w-16 h-16 bg-amber-500/20 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-amber-500/40 shadow-inner">
-            <span className="text-4xl text-amber-400 font-serif">♠</span>
-          </div>
+      <div className="room-bg flex min-h-[100dvh] items-center justify-center p-4 text-center select-none">
+        <div className="bid-panel w-full max-w-md p-6">
+          <p className="text-[11px] uppercase tracking-[0.3em] text-amber-200/70">Room Code</p>
+          <button onClick={handleCopyCode} className="mx-auto mt-1 flex items-center gap-3 cursor-pointer">
+            <span className="game-logo !text-4xl font-mono tracking-widest">{roomId}</span>
+            {copied ? <Check className="w-5 h-5 text-emerald-400" /> : <Copy className="w-5 h-5 text-amber-200" />}
+          </button>
 
-          <h2 className="text-2xl font-black text-white">Table Lobby</h2>
-          <div className="flex items-center justify-center gap-2 mt-2">
-            <span className="text-xs uppercase tracking-wider text-slate-400 font-bold">Room Code:</span>
-            <span className="text-xl font-mono font-black text-amber-400 tracking-widest bg-slate-800 px-3 py-1 rounded-xl border border-slate-700 shadow-inner">
-              {roomId}
-            </span>
-            <button
-              onClick={handleCopyCode}
-              className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors"
-              title="Copy Room Code"
-            >
-              {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
-            </button>
-          </div>
-
-          {/* 4 Player Slots */}
-          <div className="grid grid-cols-2 gap-3 my-6">
+          <div className="grid grid-cols-4 gap-2 my-6">
             {gameState.players.map((p, idx) => (
-              <div
-                key={idx}
-                className={clsx(
-                  'p-3.5 rounded-2xl border flex items-center gap-3 transition-all',
-                  p
-                    ? 'bg-slate-800/80 border-white/10 shadow-md'
-                    : 'bg-slate-950/40 border-dashed border-white/10 opacity-60'
-                )}
-              >
-                <div
-                  className={clsx(
-                    'w-10 h-10 rounded-2xl flex items-center justify-center text-xs font-bold shadow',
-                    p
-                      ? (p.isBot ? 'bg-indigo-600 text-white' : 'bg-gradient-to-tr from-amber-400 to-yellow-300 text-slate-950')
-                      : 'bg-slate-800 text-slate-600'
-                  )}
-                >
-                  {p ? (p.isBot ? <Bot className="w-5 h-5" /> : idx + 1) : '?'}
+              <div key={idx} className="flex flex-col items-center min-w-0">
+                <div className="portrait">
+                  {p ? <Avatar name={p.name} className="portrait-face" /> : <div className="portrait-face portrait-empty">?</div>}
                 </div>
-                <div className="text-left overflow-hidden">
-                  <div className="text-xs font-bold text-white truncate">
-                    {p ? p.name : 'Waiting for Player...'}
-                  </div>
-                  <div className="text-[10px] text-amber-300/80 font-medium">
-                    Seat {idx + 1}
-                  </div>
-                </div>
+                <span className="mt-1 w-full truncate text-xs text-stone-200">
+                  {p ? p.name.replace(' (Bot)', '') : 'Waiting'}
+                </span>
               </div>
             ))}
           </div>
@@ -93,137 +84,110 @@ export const Lobby = ({
                 cardAudio.playDealSwoosh();
                 onStartGame();
               }}
-              className="w-full py-4 bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-black rounded-xl text-base shadow-xl shadow-emerald-500/20 flex items-center justify-center gap-2 transition-transform active:scale-95"
+              className="brass-button w-full py-3.5 flex items-center justify-center gap-2"
             >
-              <Play className="w-5 h-5 fill-current" /> Shuffle, Deal & Start
+              <Play className="w-5 h-5 fill-current" /> Deal Cards
             </button>
           ) : (
-            <div className="p-3.5 rounded-2xl bg-slate-800/50 text-slate-300 text-xs font-semibold flex items-center justify-center gap-2 border border-white/5">
-              <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping" />
-              Waiting for Table Host to start...
-            </div>
+            <p className="text-sm text-stone-300 animate-pulse">Waiting for the host to start...</p>
           )}
         </div>
       </div>
     );
   }
 
-  // Welcome Screen
+  // Main menu
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen p-4 text-center select-none bg-slate-950">
-      <div className="bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-amber-500/30 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl backdrop-blur-xl">
-        {/* Title */}
-        <div className="flex items-center justify-center gap-2 mb-1">
-          <span className="text-4xl text-amber-400 font-serif leading-none">♠</span>
-          <h1 className="text-3xl font-black tracking-tight text-white">
-            CALL BREAK
-          </h1>
-        </div>
-        <p className="text-xs text-amber-300 font-bold uppercase tracking-widest mb-6">
-          Classic Lakdi & Turap Card Game
-        </p>
+    <div className="room-bg flex min-h-[100dvh] flex-col items-center justify-center gap-5 p-4 text-center select-none">
+      <Logo />
 
+      <div className="w-full max-w-md space-y-3">
         {errorMsg && (
-          <div className="mb-4 p-3 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs flex items-center gap-2">
-            <ShieldAlert className="w-4 h-4 flex-shrink-0" />
+          <div className="p-3 rounded-xl bg-rose-950/70 border border-rose-500/40 text-rose-300 text-xs flex items-center gap-2">
+            <ShieldAlert className="w-4 h-4 shrink-0" />
             <span>{errorMsg}</span>
           </div>
         )}
 
-        {/* Player Name */}
-        <div className="text-left mb-5">
-          <label className="text-xs font-bold text-slate-300 mb-1.5 block">Your Display Name</label>
+        <div className="bid-panel flex items-center gap-3 p-3">
+          <div className="portrait shrink-0">
+            <Avatar name={playerName} className="portrait-face" />
+          </div>
           <input
             type="text"
             value={playerName}
+            maxLength={14}
             onChange={(e) => setPlayerName(e.target.value)}
-            placeholder="Enter your name"
-            className="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white font-medium focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm shadow-inner"
+            placeholder="Your name"
+            aria-label="Your name"
+            className="min-w-0 flex-1 rounded-lg bg-black/40 border border-amber-700/40 px-3 py-2 text-white font-semibold outline-none focus:border-amber-300"
           />
-        </div>
-
-        {/* Mode Selector */}
-        <div className="grid grid-cols-2 gap-2 p-1 bg-slate-800/80 rounded-2xl border border-slate-700 mb-6">
-          <button
-            onClick={() => {
-              cardAudio.playClick();
-              setVsBots(true);
-            }}
-            className={clsx(
-              'py-3 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 transition-all',
-              vsBots
-                ? 'bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 shadow-md'
-                : 'text-slate-400 hover:text-white'
-            )}
-          >
-            <Bot className="w-4 h-4" /> Play vs 3 Bots
-          </button>
-          <button
-            onClick={() => {
-              cardAudio.playClick();
-              setVsBots(false);
-            }}
-            className={clsx(
-              'py-3 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 transition-all',
-              !vsBots
-                ? 'bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 shadow-md'
-                : 'text-slate-400 hover:text-white'
-            )}
-          >
-            <Users className="w-4 h-4" /> Multiplayer
-          </button>
-        </div>
-
-        {/* Start / Create button */}
-        <button
-          onClick={() => {
-            cardAudio.playDealSwoosh();
-            onCreateRoom(playerName, vsBots);
-          }}
-          className="w-full py-4 bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-black rounded-xl text-base shadow-xl shadow-emerald-500/20 flex items-center justify-center gap-2 transition-transform active:scale-95 mb-4"
-        >
-          <Sparkles className="w-5 h-5 fill-current" />
-          {vsBots ? 'Start Game vs Bots' : 'Create Multiplayer Room'}
-        </button>
-
-        {/* Multiplayer Join input */}
-        {!vsBots && (
-          <div className="pt-4 border-t border-white/10">
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={joinCode}
-                onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
-                placeholder="ROOM CODE"
-                maxLength={6}
-                className="flex-1 px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-center font-mono font-black tracking-widest text-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 shadow-inner"
-              />
+          <div className="flex gap-1" title="Rounds">
+            {[3, 5].map((n) => (
               <button
+                key={n}
                 onClick={() => {
-                  if (joinCode) {
-                    cardAudio.playClick();
-                    onJoinRoom(joinCode, playerName);
-                  }
+                  cardAudio.playClick();
+                  setRounds(n);
                 }}
-                className="px-6 py-3 bg-slate-700 hover:bg-slate-600 text-white font-black rounded-xl text-sm transition-colors shadow"
+                className={clsx('poker-chip', rounds === n && 'poker-chip--selected')}
+                aria-label={`${n} rounds`}
               >
-                Join
+                {n}
               </button>
-            </div>
+            ))}
           </div>
-        )}
+        </div>
 
-        {/* Rules summary banner */}
-        <div className="mt-6 text-left p-3.5 rounded-2xl bg-black/40 border border-white/5 text-[11px] text-slate-300 space-y-1 leading-relaxed">
-          <div className="font-black text-amber-400 flex items-center gap-1 text-xs">
-            <span>♠</span> Quick Rules:
-          </div>
-          <div>• 52 cards, 13 per player, 13 rounds (tricks).</div>
-          <div>• <strong>Turap:</strong> Spades (♠) cuts any other suit.</div>
-          <div>• <strong>Points:</strong> Bid 2, Won 2 = <strong className="text-emerald-400">20 pts</strong>. Bid 2, Won 6 = <strong className="text-emerald-400">24 pts</strong>.</div>
-          <div>• <strong>Circle ⭕:</strong> Under-tricking gives <strong className="text-rose-400">⭕ Circle</strong> and minus points!</div>
+        <div className="grid grid-cols-2 gap-3">
+          <button onClick={() => create(true)} className="mode-tile mode-tile--green">
+            <div className="flex h-14 items-end justify-center">
+              <div className="-mr-4 -rotate-12"><Card card={{ rank: 'K', suit: '♥' }} height={52} /></div>
+              <div className="rotate-6"><Card card={{ rank: 'A', suit: '♠' }} height={52} /></div>
+            </div>
+            <strong>Play Solo</strong>
+            <span>Start instantly</span>
+          </button>
+          <button onClick={() => create(false)} className="mode-tile mode-tile--blue">
+            <div className="flex h-14 items-center justify-center">
+              {['Aryan', 'Simran', 'Rohan'].map((name) => (
+                <div key={name} className="portrait portrait--small -mx-1">
+                  <Avatar name={name} className="portrait-face" />
+                </div>
+              ))}
+            </div>
+            <strong>Private Table</strong>
+            <span>Invite friends</span>
+          </button>
+        </div>
+
+        <div className="bid-panel flex gap-2 p-3">
+          <input
+            type="text"
+            value={joinCode}
+            onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
+            placeholder="ROOM CODE"
+            aria-label="Room code"
+            maxLength={6}
+            className="min-w-0 flex-1 rounded-lg bg-black/40 border border-amber-700/40 px-3 py-2 text-center font-mono font-bold tracking-widest text-white outline-none focus:border-amber-300"
+          />
+          <button
+            onClick={() => {
+              if (joinCode) {
+                cardAudio.playClick();
+                onJoinRoom(joinCode, playerName);
+              }
+            }}
+            className="brass-button px-6"
+          >
+            Join
+          </button>
         </div>
       </div>
+
+      <p className="max-w-md text-[11px] leading-relaxed text-stone-400">
+        13 tricks a round · Spades is Turap · Make your bid for bid × 10 (+1 per extra trick), miss it for ⭕ and minus points
+      </p>
     </div>
   );
 };

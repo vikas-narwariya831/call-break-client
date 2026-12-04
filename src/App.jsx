@@ -107,7 +107,6 @@ function GameRoot() {
       <BiddingModal
         isOpen={isMyBiddingTurn}
         onSubmitBid={placeBid}
-        myHand={gameState?.myHand || []}
       />
 
       {/* Scoreboard Modal */}
