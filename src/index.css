@@ -1,0 +1,280 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: #040d07;
+    color: #f8fafc;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    user-select: none;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+}
+
+/* 3D Perspective Context */
+.perspective-container {
+  perspective: 1400px;
+  perspective-origin: center bottom;
+}
+
+.card-3d-container {
+  transform-style: preserve-3d;
+  will-change: transform, box-shadow;
+}
+
+/* Realistic 3D Card Shadows */
+.card-3d-shadow {
+  box-shadow: 
+    0 1px 2px rgba(0, 0, 0, 0.2),
+    0 4px 10px rgba(0, 0, 0, 0.35),
+    0 12px 24px -4px rgba(0, 0, 0, 0.5),
+    inset 0 1px 1px rgba(255, 255, 255, 0.9);
+}
+
+/* ==========================================================================
+   AUTHENTIC CASINO FELT POKER TABLE (CARD THEME)
+   ========================================================================== */
+
+/* Outer Padded Leather Rail (Armrest Bumper) */
+.poker-table-outer {
+  background: 
+    radial-gradient(ellipse at 50% 45%, #195b38 0%, #114128 45%, #0a2718 75%, #04120b 100%);
+  box-shadow: 
+    /* Deep inner rail shadow */
+    inset 0 0 180px rgba(0, 0, 0, 0.95),
+    /* Soft golden felt ambient glow */
+    inset 0 0 80px rgba(234, 179, 8, 0.12),
+    /* Table elevation drop shadow */
+    0 35px 80px rgba(0, 0, 0, 0.95);
+  /* Mahogany Wood / Padded Leather Rim */
+  border: 16px solid #1a120c;
+  outline: 4px solid #362214;
+  border-radius: 52px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Elegant Luxury Card Suits Woven Damask Watermark */
+.card-theme-felt {
+  background-image: 
+    /* Subtle overhead card spotlight */
+    radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.08) 0%, transparent 60%),
+    /* Woven cloth micro-grain */
+    radial-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    /* Faint, elegant suits damask pattern (♠ ♥ ♦ ♣) */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='%23ffffff' fill-opacity='0.035'%3E%3C!-- Spade --%3E%3Cpath d='M20 12 C16 17 11 22 11 27 C11 30 14 32 17 32 C19 32 20 31 20 31 C20 31 21 32 23 32 C26 32 29 30 29 27 C29 22 24 17 20 12 Z M19 29 L17 34 L23 34 L21 29 Z'/%3E%3C!-- Heart --%3E%3Cpath d='M60 32 C52 25 49 20 49 16 C49 12 52 10 55 10 C57 10 59 11 60 13 C61 11 63 10 65 10 C68 10 71 12 71 16 C71 20 68 25 60 32 Z'/%3E%3C!-- Club --%3E%3Cpath d='M20 54 A5 5 0 0 0 15 59 A5 5 0 0 0 20 64 A5 5 0 0 0 25 59 A5 5 0 0 0 20 54 M16 63 A5 5 0 0 0 11 68 A5 5 0 0 0 21 68 A5 5 0 0 0 16 63 M24 63 A5 5 0 0 0 19 68 A5 5 0 0 0 29 68 A5 5 0 0 0 24 63 M19 67 L17 74 L23 74 L21 67 Z'/%3E%3C!-- Diamond --%3E%3Cpath d='M60 52 L68 62 L60 72 L52 62 Z'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: no-repeat, repeat, repeat;
+  background-size: 100% 100%, 4px 4px, 80px 80px;
+}
+
+/* Center Golden Ring on the Table Felt */
+.felt-betting-line {
+  border: 2px solid rgba(212, 175, 55, 0.28);
+  box-shadow: 
+    0 0 25px rgba(212, 175, 55, 0.12),
+    inset 0 0 25px rgba(0, 0, 0, 0.5);
+}
+
+/* Royal card back pattern with geometric foil diamonds */
+.card-back-pattern {
+  background: 
+    radial-gradient(circle at 50% 50%, #1e1b4b 0%, #080c16 100%),
+    repeating-linear-gradient(45deg, rgba(212, 175, 55, 0.18) 0, rgba(212, 175, 55, 0.18) 2px, transparent 0, transparent 9px),
+    repeating-linear-gradient(-45deg, rgba(212, 175, 55, 0.18) 0, rgba(212, 175, 55, 0.18) 2px, transparent 0, transparent 9px);
+}
+
+/* 3D Stacked Deck Appearance */
+.deck-stack-3d {
+  box-shadow:
+    0 1px 0 #cbd5e1,
+    0 2px 0 #94a3b8,
+    0 3px 0 #cbd5e1,
+    0 4px 0 #64748b,
+    0 5px 0 #cbd5e1,
+    0 6px 0 #475569,
+    0 7px 0 #cbd5e1,
+    0 8px 0 #334155,
+    0 15px 30px rgba(0, 0, 0, 0.7);
+}
+
+/* Realistic Won Tricks 3D Collection Stack */
+.trick-stack-3d {
+  box-shadow:
+    0 1px 0 #94a3b8,
+    0 2px 0 #cbd5e1,
+    0 3px 0 #475569,
+    0 4px 0 #cbd5e1,
+    0 5px 0 #334155,
+    0 8px 16px rgba(0, 0, 0, 0.6);
+}
+
+/* Dealing Fly-in Animation */
+@keyframes dealCardIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-280px) scale(0.3) rotate(0deg);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(10px) scale(1.05);
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.animate-deal-card {
+  animation: dealCardIn 0.45s cubic-bezier(0.18, 0.89, 0.32, 1.15) forwards;
+}
+
+/* Card Dealing Flight in 4 Directions */
+@keyframes dealFlyBottom {
+  0% {
+    transform: translate(0, 0) scale(0.6);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(0, 240px) scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes dealFlyTop {
+  0% {
+    transform: translate(0, 0) scale(0.6);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(0, -240px) scale(0.7);
+    opacity: 0;
+  }
+}
+
+@keyframes dealFlyLeft {
+  0% {
+    transform: translate(0, 0) scale(0.6);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(-280px, 0) scale(0.7);
+    opacity: 0;
+  }
+}
+
+@keyframes dealFlyRight {
+  0% {
+    transform: translate(0, 0) scale(0.6);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(280px, 0) scale(0.7);
+    opacity: 0;
+  }
+}
+
+.animate-deal-fly-bottom {
+  animation: dealFlyBottom 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+}
+.animate-deal-fly-top {
+  animation: dealFlyTop 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s infinite;
+}
+.animate-deal-fly-left {
+  animation: dealFlyLeft 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.25s infinite;
+}
+.animate-deal-fly-right {
+  animation: dealFlyRight 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.35s infinite;
+}
+
+/* Center Trick Cards Flying to Winner */
+@keyframes flyToWinnerBottom {
+  0% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(140px, 180px) scale(0.35) rotate(25deg);
+    opacity: 0.1;
+  }
+}
+
+@keyframes flyToWinnerTop {
+  0% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(0, -180px) scale(0.35) rotate(-15deg);
+    opacity: 0.1;
+  }
+}
+
+@keyframes flyToWinnerLeft {
+  0% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-220px, 0) scale(0.35) rotate(-30deg);
+    opacity: 0.1;
+  }
+}
+
+@keyframes flyToWinnerRight {
+  0% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(220px, 0) scale(0.35) rotate(30deg);
+    opacity: 0.1;
+  }
+}
+
+.fly-winner-bottom {
+  animation: flyToWinnerBottom 0.65s cubic-bezier(0.5, 0, 0.2, 1) forwards;
+}
+.fly-winner-top {
+  animation: flyToWinnerTop 0.65s cubic-bezier(0.5, 0, 0.2, 1) forwards;
+}
+.fly-winner-left {
+  animation: flyToWinnerLeft 0.65s cubic-bezier(0.5, 0, 0.2, 1) forwards;
+}
+.fly-winner-right {
+  animation: flyToWinnerRight 0.65s cubic-bezier(0.5, 0, 0.2, 1) forwards;
+}
+
+/* Golden pulse ring for active player's turn */
+@keyframes goldenGlow {
+  0%, 100% {
+    box-shadow: 0 0 16px rgba(245, 158, 11, 0.6), inset 0 0 10px rgba(245, 158, 11, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 34px rgba(245, 158, 11, 0.95), inset 0 0 18px rgba(245, 158, 11, 0.5);
+  }
+}
+
+.active-turn-ring {
+  animation: goldenGlow 1.8s infinite ease-in-out;
+}
+
+/* Rubber Stamp Circle ⭕ animation */
+@keyframes rubberStamp {
+  0% {
+    transform: scale(2.8) rotate(-20deg);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(0.92) rotate(6deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+.stamp-circle {
+  animation: rubberStamp 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
