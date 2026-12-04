@@ -21,7 +21,8 @@ export const SocketProvider = ({ children }) => {
         : 'https://call-break-server.vercel.app'
     );
     const newSocket = io(socketUrl, {
-      transports: ['polling', 'websocket']
+      // WebSocket only: polling requests can hit different server instances ("Session ID unknown")
+      transports: ['websocket']
     });
 
     newSocket.on('connect', () => {
