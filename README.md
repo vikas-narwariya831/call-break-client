@@ -1,17 +1,25 @@
-# React + Vite
+# Call Break — Client
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Real-time multiplayer **Call Break (Turap / Lakdi)** card game frontend built with React, Vite, Tailwind CSS, and Socket.IO.
 
-Currently, two official plugins are available:
+## Features
+- **Real-time Multiplayer & AI Bots**: Play with friends via room codes or solo against AI bots.
+- **3D Card Fan & Animations**: Smooth arched hand fan, card dealing cinematics, and trick-win animations.
+- **Custom Casino UI**: Felt table theme, custom SVG card backs, and Web Audio sound effects.
+- **Live Scoreboard**: Round-by-round tracking with Turap (Spades) trump rules and circle penalties.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Tech Stack
+- React 19 + Vite
+- Tailwind CSS v4
+- Socket.IO Client
+- `@heruka_urgyen/react-playing-cards`
+- `lucide-react` & `canvas-confetti`
 
-## React Compiler
+## Getting Started
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+npm install
+npm run dev
+```
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
-# call-break-client
+The app runs at `http://localhost:3000` and connects to the backend server at `http://localhost:4000`.
