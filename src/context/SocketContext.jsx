@@ -14,8 +14,12 @@ export const SocketProvider = ({ children }) => {
   const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
-    // Connect to server (either localhost:4000 or relative proxy)
-    const socketUrl = window.location.hostname === 'localhost' ? 'http://localhost:4000' : '/';
+    // Connect to server (localhost:4000 in local dev, Vercel backend in production)
+    const socketUrl = import.meta.env.VITE_SERVER_URL || (
+      window.location.hostname === 'localhost'
+        ? 'http://localhost:4000'
+        : 'https://call-break-server.vercel.app'
+    );
     const newSocket = io(socketUrl, {
       transports: ['websocket', 'polling']
     });
