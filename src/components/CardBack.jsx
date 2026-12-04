@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import clsx from 'clsx';
 
 /**
@@ -13,7 +13,8 @@ export const CardBack = ({
   const isRed = color !== 'blue';
   const bgTop = isRed ? '#8b1a1a' : '#1e3a8a';
   const bgBot = isRed ? '#3b0808' : '#0f172a';
-  const id = isRed ? 'r' : 'b'; // unique id prefix
+  // Unique per card: a shared id would resolve to a hidden (display: none) copy and paint nothing
+  const id = useId().replace(/[^a-zA-Z0-9]/g, '');
 
   return (
     <svg
