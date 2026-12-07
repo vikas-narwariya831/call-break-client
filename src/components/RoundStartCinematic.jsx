@@ -3,14 +3,14 @@ import { Card } from './Card';
 import { CardBack } from './CardBack';
 import { cardAudio } from '../utils/audio';
 import { useViewport } from '../utils/useViewport';
+import { SUIT_NAMES } from '../utils/suits';
 
 const SEATS = ['bottom', 'left', 'top', 'right'];
-const FLIGHTS = 16;
-const GAP_MS = 52;
-const REVEAL_MS = 1340;
+const FLIGHTS = 12;
+const GAP_MS = 48;
+const REVEAL_MS = 2250;
 const FLIGHT_MS = 450;
 const DEFAULT_CARD = { rank: 'A', suit: '♠' };
-const SUIT_NAMES = { '♠': 'Spades', '♥': 'Hearts', '♦': 'Diamonds', '♣': 'Clubs' };
 
 export const RoundStartCinematic = ({ roundNumber = 1, trumpCard, firstLead, onComplete }) => {
   const revealedCard = trumpCard ?? DEFAULT_CARD;
@@ -22,7 +22,7 @@ export const RoundStartCinematic = ({ roundNumber = 1, trumpCard, firstLead, onC
 
   useEffect(() => {
     const timers = reducedMotion
-      ? [setTimeout(onComplete, 600)]
+      ? [setTimeout(onComplete, 1800)]
       : [
         setTimeout(() => cardAudio.playDealSwoosh(), 45),
         setTimeout(() => cardAudio.playTrickWon(), 530),
@@ -75,9 +75,9 @@ export const RoundStartCinematic = ({ roundNumber = 1, trumpCard, firstLead, onC
       )}
 
       <p className="round-intro-caption" role="status">
-        <span>Round {roundNumber}</span>
-        <strong>{dealing ? 'Dealing cards' : `${revealedCard.suit} Turap`}</strong>
-        {!dealing && <span>{revealedCard.rank === 'J' ? `First Gulam · ${suitName}` : `${suitName} are trump`}</span>}
+        <span>Round {roundNumber} · {dealing ? 'Dealing cards' : 'Turap revealed'}</span>
+        <strong>{revealedCard.suit} {suitName} Turap</strong>
+        {!dealing && revealedCard.rank === 'J' && <span>First Gulam</span>}
         {firstLead && <span>{firstLead}</span>}
       </p>
       <button type="button" className="hud-chip round-intro-skip" onClick={onComplete}>Skip animation</button>

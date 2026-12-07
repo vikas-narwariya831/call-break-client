@@ -591,19 +591,73 @@ button.hud-chip:hover { border-color: #d9b566; }
   justify-items: center;
   gap: 2px;
   min-width: 11rem;
-  padding: 0.45rem 1.15rem;
-  border: 1px solid rgba(232, 190, 106, 0.4);
+  padding: 0.6rem 1rem;
+  border: 1px solid #d3a957;
   border-radius: 0.8rem;
-  background: rgba(10, 24, 17, 0.94);
+  background: #102319;
   color: #f4d48d;
   text-align: center;
   font-size: 0.75rem;
-  animation: turap-caption-in 260ms ease-out 400ms both;
+  box-shadow: 0 6px 22px #090f0bdd;
+  animation: turap-caption-in 250ms ease-out 500ms both;
 }
 
 .round-intro-caption strong {
   color: #fff2cf;
-  font: 800 clamp(1.15rem, 5vw, 1.8rem)/1.15 'Cinzel', Georgia, serif;
+  font: 800 clamp(1.25rem, 5.6vw, 2rem)/1.15 'Cinzel', Georgia, serif;
+}
+
+.table-turap {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 9px 3px 4px;
+  border: 1px solid #cba25d;
+  border-radius: 8px;
+  background: #15251a;
+  color: #fff1cb;
+  font-size: 0.8rem;
+  line-height: 1.1;
+}
+
+.table-turap small { display: block; padding-top: 2px; color: #e5be76; }
+.table-turap-card {
+  display: grid;
+  place-items: center;
+  min-width: 27px;
+  min-height: 29px;
+  border-radius: 4px;
+  background: #fff4db;
+  color: #1a2920;
+  font: 800 0.8rem/1 Georgia, serif;
+}
+.table-turap-card[data-red="true"] { color: #a52340; }
+
+.share-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(27rem, calc(100% - 1.5rem));
+  max-height: min(90dvh, 36rem);
+  overflow-y: auto;
+}
+
+.share-dialog::backdrop { background: rgba(5, 10, 7, 0.78); }
+
+.share-link-field {
+  width: 100%;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid #806b46;
+  border-radius: 0.5rem;
+  background: #0c1911;
+  color: #fff2d1;
+  font-size: 0.85rem;
+  user-select: text;
+}
+
+.share-dialog :is(a, button, input):focus-visible {
+  outline: 2px solid #f4d48d;
+  outline-offset: 2px;
 }
 
 .round-intro[data-stage="deal"] .round-intro-caption {

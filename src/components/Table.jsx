@@ -2,9 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { PlayerSeat } from './PlayerSeat';
 import { TrickZone } from './TrickZone';
 import { Hand } from './Hand';
-import { LogOut, MessageCircle, Share2, Trophy, Volume2, VolumeX } from 'lucide-react';
+import { LogOut, MessageCircle, Trophy, Volume2, VolumeX } from 'lucide-react';
 import { cardAudio } from '../utils/audio';
-import { inviteOnWhatsApp } from '../utils/share';
+import { SUIT_NAMES } from '../utils/suits';
+import { ShareMenu } from './ShareMenu';
 
 export const Table = ({
   gameState,
@@ -62,7 +63,8 @@ export const Table = ({
     currentTrickIndex,
     myHand,
     legalMoveIds,
-    roomId
+    roomId,
+    trumpCard
   } = gameState;
 
   // Relative seat mapping
@@ -93,7 +95,6 @@ export const Table = ({
       <header className="relative z-30 flex flex-wrap items-center justify-between gap-1 px-3 py-2">
         <div className="hud-chip">
           <span className="font-mono">#{roomId}</span>
-          <span className="text-amber-300 font-semibold">{trumpSuit} Turap</span>
         </div>
 
         <div className="hud-chip">
@@ -123,10 +124,14 @@ export const Table = ({
         </div>
       </header>
 
-      <div className="relative z-30 flex flex-wrap items-start justify-between gap-1 px-3 pb-1">
-        <a className="hud-chip" href={inviteOnWhatsApp(roomId)} target="_blank" rel="noopener noreferrer">
-          <Share2 className="h-4 w-4 text-emerald-300" /> Share on WhatsApp
-        </a>
+      <div className="relative z-30 flex flex-wrap items-center justify-between gap-1 px-3 pb-1">
+        <ShareMenu roomId={roomId} />
+        <div className="table-turap" role="group" aria-label={`Turap is ${SUIT_NAMES[trumpSuit]}`}>
+          <span className="table-turap-card" data-red={trumpSuit === '♥' || trumpSuit === '♦'}>
+            {trumpCard?.rank}{trumpSuit}
+          </span>
+          <span><strong>{SUIT_NAMES[trumpSuit]}</strong><small>Turap</small></span>
+        </div>
         <div className="relative">
           <button type="button" className="hud-chip" disabled={!connected}
             onClick={() => setReactionMenu(open => !open)} aria-expanded={reactionMenu}>

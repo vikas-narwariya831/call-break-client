@@ -4,7 +4,7 @@ import clsx from 'clsx';
 import { cardAudio } from '../utils/audio';
 import { Avatar } from './Avatar';
 import { ResultShare } from './ResultShare';
-import { inviteOnWhatsApp } from '../utils/share';
+import { ShareMenu } from './ShareMenu';
 
 export const Scoreboard = ({
   roundHistory = [],
@@ -179,9 +179,7 @@ export const Scoreboard = ({
         {isGameOver && myResult?.eligible && <ResultShare result={myResult} roomId={roomId} />}
         {(isRoundEnd || isGameOver) && (
           <div className="mt-3 flex flex-wrap justify-center gap-2">
-            <a className="hud-chip" href={inviteOnWhatsApp(roomId)} target="_blank" rel="noopener noreferrer">
-              Share on WhatsApp
-            </a>
+            <ShareMenu roomId={roomId} label="Share table" />
             <button type="button" className="hud-chip" onClick={onLeave}>Leave table</button>
           </div>
         )}

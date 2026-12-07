@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Download, Share2 } from 'lucide-react';
-import { inviteUrl, resultMessage, whatsappUrl } from '../utils/share';
+import { Download } from 'lucide-react';
+import { inviteUrl, resultMessage } from '../utils/share';
+import { ShareMenu } from './ShareMenu';
 
 function makeCard(score, won, roomId) {
   const canvas = document.createElement('canvas');
@@ -38,7 +39,7 @@ export function ResultShare({ result, roomId }) {
   const [error, setError] = useState('');
   const [card, setCard] = useState(null);
   const { score, won } = result;
-  const message = resultMessage(result, roomId);
+  const message = resultMessage(result);
 
   useEffect(() => {
     let active = true;
@@ -57,7 +58,7 @@ export function ResultShare({ result, roomId }) {
     setError('');
     try {
       if (navigator.canShare?.({ files: [card] })) {
-        await navigator.share({ files: [card], text: message });
+        await navigator.share({ files: [card], text: `${message} ${inviteUrl(roomId)}` });
         return;
       }
       const url = URL.createObjectURL(card);
@@ -77,9 +78,7 @@ export function ResultShare({ result, roomId }) {
         {result.score} points · {result.won ? 'Mujhe haraake dikhao!' : 'Agla game mere saath?'}
       </p>
       <div className="mt-2 flex flex-wrap justify-center gap-2">
-        <a href={whatsappUrl(message)} className="hud-chip" target="_blank" rel="noopener noreferrer">
-          <Share2 className="h-4 w-4" /> WhatsApp result
-        </a>
+        <ShareMenu roomId={roomId} label="Share result" title="Share match result" text={message} />
         <button type="button" onClick={shareCard} disabled={!card} className="hud-chip">
           <Download className="h-4 w-4" /> {!card && !error ? 'Preparing card…' : 'Status card'}
         </button>
