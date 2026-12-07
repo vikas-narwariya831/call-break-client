@@ -9,6 +9,24 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="96x96" />
     <link rel="icon" href="/call-break-icon.svg" type="image/svg+xml" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="stylesheet" href="/src/site-intro.css" />
+    <script>
+      const openingParams = new URLSearchParams(location.search);
+      if (!openingParams.get('room')?.trim()) {
+        const root = document.documentElement;
+        root.dataset.siteIntro = '';
+        try {
+          const requested = openingParams.get('lang');
+          const language = requested === 'en' || requested === 'hi' ? requested : localStorage.getItem('callbreak_language');
+          if (language === 'hi') root.lang = 'hi';
+        } catch {
+          // The intro can still run when browser storage is unavailable.
+        }
+        const dismissIntro = () => { delete root.dataset.siteIntro; };
+        window.addEventListener('pointerdown', dismissIntro, { once: true, capture: true });
+        window.addEventListener('keydown', dismissIntro, { once: true, capture: true });
+      }
+    </script>
     <!-- Premium Game Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -18,6 +36,17 @@
     />
   </head>
   <body>
+    <div class="site-intro" aria-hidden="true">
+      <div class="site-intro-inner">
+        <div class="site-intro-fan">
+          <div class="site-intro-card site-intro-card-red"><span>A</span><b>♥</b></div>
+          <div class="site-intro-card"><span>A</span><b>♣</b></div>
+          <div class="site-intro-card site-intro-card-red"><span>A</span><b>♦</b></div>
+          <div class="site-intro-card site-intro-card-hero"><span>A</span><b>♠</b></div>
+        </div>
+        <p class="site-intro-wordmark"><span lang="en">Call Break</span><span lang="hi">कॉल ब्रेक</span></p>
+      </div>
+    </div>
     <div id="root">
       <main class="room-bg grid min-h-screen place-content-center gap-3 px-4 text-center">
         <h1 class="game-logo">Call Break Online</h1>

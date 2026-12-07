@@ -1,0 +1,166 @@
+.site-intro {
+  display: none;
+  position: fixed;
+  z-index: 120;
+  inset: 0;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 42%, #1d5637 0%, #0c2a1b 45%, #050d08 82%);
+}
+
+html[data-site-intro] .site-intro {
+  display: grid;
+  animation: site-intro-dismiss 1950ms linear both;
+}
+
+html:has(#root :focus-visible) .site-intro,
+html:has(.round-intro) .site-intro,
+html:has(dialog[open]) .site-intro { visibility: hidden !important; }
+
+.site-intro::before {
+  content: '';
+  position: absolute;
+  inset: clamp(12px, 3vw, 32px);
+  border: 1px solid #97713e;
+  border-radius: clamp(17px, 3vw, 32px);
+  box-shadow: inset 0 0 0 5px #e9c67812, 0 0 80px #0006;
+}
+
+.site-intro-inner {
+  --card-width: min(116px, 24vw, 25dvh);
+  display: grid;
+  justify-items: center;
+  gap: clamp(18px, 6dvh, 50px);
+  position: relative;
+}
+
+.site-intro-fan {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(var(--card-width) * 3.05);
+  height: calc(var(--card-width) * 1.65);
+  perspective: 650px;
+}
+
+.site-intro-fan::before {
+  content: '';
+  position: absolute;
+  inset: -45% -34%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #ffd1787d 0%, #fbd27722 36%, transparent 68%);
+  animation: site-intro-glow 850ms ease-out 265ms both;
+}
+
+.site-intro-card {
+  --fan-x: -80%;
+  --fan-y: 12%;
+  --fan-angle: -26deg;
+  display: grid;
+  place-items: center;
+  grid-area: 1 / 1;
+  position: relative;
+  box-sizing: border-box;
+  width: var(--card-width);
+  aspect-ratio: 5 / 7;
+  border: 1px solid #e7ba6d;
+  border-radius: 8px;
+  background: linear-gradient(145deg, #fff9e9, #ecddbb);
+  color: #132b1d;
+  box-shadow: 0 9px 19px #040a0799;
+  font-family: Georgia, serif;
+  animation: site-intro-fan 720ms cubic-bezier(0.16, 0.8, 0.22, 1.04) var(--fan-delay, 80ms) both;
+}
+
+.site-intro-card:nth-child(2) {
+  --fan-x: -34%;
+  --fan-y: -5%;
+  --fan-angle: -14deg;
+  --fan-delay: 140ms;
+}
+
+.site-intro-card:nth-child(3) {
+  --fan-x: 71%;
+  --fan-y: 10%;
+  --fan-angle: 24deg;
+  --fan-delay: 200ms;
+}
+
+.site-intro-card-hero {
+  --fan-x: 19%;
+  --fan-y: -11%;
+  --fan-angle: 7deg;
+  --fan-delay: 260ms;
+  color: #163d29;
+  box-shadow: 0 10px 25px #040a0799, 0 0 26px #f5c46a45;
+}
+
+.site-intro-card-red { color: #95263b; }
+
+.site-intro-card::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid #af874b66;
+  border-radius: 5px;
+}
+
+.site-intro-card span {
+  position: absolute;
+  inset: 8% auto auto 11%;
+  font-size: calc(var(--card-width) * 0.2);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.site-intro-card b {
+  font-size: calc(var(--card-width) * 0.69);
+  font-weight: normal;
+  line-height: 1;
+}
+
+.site-intro-wordmark {
+  margin: 0;
+  color: #ffe8aa;
+  font: bold clamp(2rem, 8vw, 4rem)/1.1 Georgia, serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-shadow: 0 3px 20px #d89d4755;
+  animation: site-intro-wordmark 500ms ease-out 480ms both;
+}
+
+.site-intro-wordmark [lang="hi"] { display: none; }
+html[lang="hi"] .site-intro-wordmark [lang="en"] { display: none; }
+html[lang="hi"] .site-intro-wordmark [lang="hi"] {
+  display: inline;
+  letter-spacing: normal;
+  font-family: 'Nirmala UI', 'Noto Sans Devanagari', system-ui, sans-serif;
+}
+
+@keyframes site-intro-fan {
+  from { opacity: 0; transform: translateY(65%) scale(0.62) rotateY(-55deg); }
+  36% { opacity: 1; }
+  to { opacity: 1; transform: translate(var(--fan-x), var(--fan-y)) rotate(var(--fan-angle)); }
+}
+
+@keyframes site-intro-glow {
+  from { opacity: 0; transform: scale(0.55); }
+  45% { opacity: 1; }
+  to { opacity: 0.65; transform: scale(1.05); }
+}
+
+@keyframes site-intro-wordmark {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes site-intro-dismiss {
+  0%, 74% { opacity: 1; visibility: visible; }
+  100% { opacity: 0; visibility: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-site-intro] .site-intro { display: none; }
+}
