@@ -10,7 +10,9 @@ export const TrickZone = ({
   mySeatIndex = 0,
   players = [],
   lastTrickWinner = null,
-  isTrickWonPhase = false
+  isTrickWonPhase = false,
+  turapCut,
+  trumpSuit
 }) => {
   const { width, height } = useViewport();
   const cardHeight = width < 640 || height < 640 ? 80 : height < 820 ? 100 : 124;
@@ -35,6 +37,11 @@ export const TrickZone = ({
           <div className="felt-toast">
             {winnerPos === 'bottom' ? 'You win the trick' : `${players[lastTrickWinner.playerIndex]?.name.replace(' (Bot)', '')} wins the trick`}
           </div>
+        </div>
+      )}
+      {turapCut && (
+        <div key={turapCut} className="pointer-events-none absolute inset-x-0 top-0 z-50 flex justify-center">
+          <span className="felt-toast turap-cut">{trumpSuit} Turap cut!</span>
         </div>
       )}
     </div>

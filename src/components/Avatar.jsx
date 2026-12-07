@@ -18,13 +18,13 @@ const NAMED = { Aryan: 2, Kabir: 1, Rohan: 4, Simran: 3 };
 
 const pickLook = (name = '') => {
   const first = name.split(' ')[0];
-  if (first in NAMED) return LOOKS[NAMED[first]];
+  if (Object.hasOwn(NAMED, first)) return LOOKS[NAMED[first]];
   const hash = [...name].reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
   return HUMAN_LOOKS[hash % HUMAN_LOOKS.length];
 };
 
-export const Avatar = ({ name, className = '' }) => {
-  const { bg, skin, hair, shirt, style } = pickLook(name);
+export const Avatar = ({ name, avatar, className = '' }) => {
+  const { bg, skin, hair, shirt, style } = LOOKS[avatar] || pickLook(name);
 
   return (
     <svg viewBox="0 0 64 64" className={className} role="img" aria-label={name}>

@@ -27,12 +27,14 @@ export const PlayerSeat = ({
     <div className={clsx('relative flex items-center select-none', isMe ? 'flex-row gap-2' : 'flex-col')}>
       <div className="relative flex flex-col items-center">
         <div className={clsx('portrait', isTurn && 'portrait--turn')}>
-          <Avatar name={player.name} className="portrait-face" />
+          <Avatar name={player.name} avatar={player.avatar} className="portrait-face" />
         </div>
         {isDealer && <span className="dealer-chip" title="Dealer">D</span>}
         {circles > 0 && <span className="circle-chip">⭕{circles}</span>}
         <div className="seat-name">
           <span className="truncate max-w-[76px] sm:max-w-[110px]">{name}</span>
+          {player.isAway && <span title="Seat reserved while bot plays" className="text-amber-300">Away</span>}
+          {player.isBot && <span className="text-stone-400">Bot</span>}
           <span className="text-amber-300">{totalScore}</span>
         </div>
         {bubble && <div className={`speech speech--${bubbleSide}`}>{bubble}</div>}

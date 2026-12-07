@@ -1,44 +1,86 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import { Card } from './Card';
 import { CardBack } from './CardBack';
 import { cardAudio } from '../utils/audio';
+import { useViewport } from '../utils/useViewport';
 
-const SEATS = ['left', 'top', 'right', 'bottom'];
-const FLIGHTS = 20;
-const GAP_MS = 80;
+const SEATS = ['bottom', 'left', 'top', 'right'];
+const FLIGHTS = 16;
+const GAP_MS = 52;
+const REVEAL_MS = 1340;
+const FLIGHT_MS = 450;
+const DEFAULT_CARD = { rank: 'A', suit: '♠' };
+const SUIT_NAMES = { '♠': 'Spades', '♥': 'Hearts', '♦': 'Diamonds', '♣': 'Clubs' };
 
-// Shuffle-and-deal shown directly on the table: cards fly from the deck to each seat
-export const RoundStartCinematic = ({ roundNumber = 1, onComplete }) => {
+export const RoundStartCinematic = ({ roundNumber = 1, trumpCard, firstLead, onComplete }) => {
+  const revealedCard = trumpCard ?? DEFAULT_CARD;
+  const suitName = SUIT_NAMES[revealedCard.suit];
+  const [dealing, setDealing] = useState(false);
+  const [reducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const { width, height } = useViewport();
+  const cardHeight = Math.round(Math.min(width * 0.34, height * 0.25, 168));
+
   useEffect(() => {
-    cardAudio.playDealSwoosh();
-    const again = setTimeout(() => cardAudio.playDealSwoosh(), 800);
-    const done = setTimeout(() => onComplete?.(), FLIGHTS * GAP_MS + 600);
+    const timers = reducedMotion
+      ? [setTimeout(onComplete, 600)]
+      : [
+        setTimeout(() => cardAudio.playDealSwoosh(), 45),
+        setTimeout(() => cardAudio.playTrickWon(), 530),
+        setTimeout(() => {
+          setDealing(true);
+          cardAudio.playDealSwoosh();
+        }, REVEAL_MS),
+        setTimeout(onComplete, REVEAL_MS + (FLIGHTS - 1) * GAP_MS + FLIGHT_MS)
+      ];
 
+    function skipWhenHidden() {
+      if (document.hidden) onComplete();
+    }
+
+    document.addEventListener('visibilitychange', skipWhenHidden);
     return () => {
-      clearTimeout(again);
-      clearTimeout(done);
+      timers.forEach(timer => clearTimeout(timer));
+      document.removeEventListener('visibilitychange', skipWhenHidden);
     };
-  }, []);
+  }, [onComplete, reducedMotion]);
 
   return (
-    <div className="fixed inset-0 z-50 pointer-events-none flex items-center justify-center overflow-hidden select-none">
-      <div className="deck-stack-3d rounded-md">
-        <CardBack height="110px" color="red" />
+    <div className="round-intro" data-stage={dealing ? 'deal' : 'reveal'} style={{ '--reveal-height': `${cardHeight}px` }}>
+      <div className="round-intro-light" aria-hidden="true" />
+      <div className="round-intro-deck deck-stack-3d rounded-md" aria-hidden="true">
+        <CardBack height={`${Math.round(cardHeight * 0.72)}px`} color="red" />
       </div>
 
-      {Array.from({ length: FLIGHTS }).map((_, i) => (
-        <div
-          key={i}
-          className={`deal-flight deal-flight--${SEATS[i % 4]}`}
-          style={{ animationDelay: `${i * GAP_MS}ms` }}
-        >
-          <CardBack height="90px" color="red" />
+      {dealing ? (
+        <div className="round-intro-flights" aria-hidden="true">
+          {Array.from({ length: FLIGHTS }, (_, index) => (
+            <div key={index} className={`deal-flight deal-flight--${SEATS[index % SEATS.length]}`}
+              style={{ animationDelay: `${index * GAP_MS}ms`, animationDuration: `${FLIGHT_MS}ms` }}>
+              <CardBack height={`${Math.round(cardHeight * 0.59)}px`} color="red" />
+            </div>
+          ))}
         </div>
-      ))}
+      ) : (
+        <div className="turap-reveal" aria-hidden="true">
+          <div className="turap-reveal-glow" />
+          <div className="turap-reveal-card">
+            <div className="turap-reveal-back">
+              <CardBack height={`${cardHeight}px`} color="red" />
+            </div>
+            <div className="turap-reveal-face">
+              <Card card={revealedCard} height={cardHeight} />
+            </div>
+          </div>
+        </div>
+      )}
 
-      <div className="round-ribbon">
-        <strong>Round {roundNumber}</strong>
-        <span>♠ Spades is Turap</span>
-      </div>
+      <p className="round-intro-caption" role="status">
+        <span>Round {roundNumber}</span>
+        <strong>{dealing ? 'Dealing cards' : `${revealedCard.suit} Turap`}</strong>
+        {!dealing && <span>{revealedCard.rank === 'J' ? `First Gulam · ${suitName}` : `${suitName} are trump`}</span>}
+        {firstLead && <span>{firstLead}</span>}
+      </p>
+      <button type="button" className="hud-chip round-intro-skip" onClick={onComplete}>Skip animation</button>
     </div>
   );
 };

@@ -2,9 +2,13 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>♠ Call Break — Turap Card Game</title>
+    <meta name="referrer" content="strict-origin" />
+    <meta name="theme-color" content="#0c2c1e" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/call-break-icon.svg" type="image/svg+xml" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
     <!-- Premium Game Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -14,7 +18,19 @@
     />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main class="room-bg grid min-h-screen place-content-center gap-3 px-4 text-center">
+        <h1 class="game-logo">Call Break Online</h1>
+        <p>Play the Lakdi and Turap card game with friends or solo against bots.</p>
+        <noscript><p>Enable JavaScript to join or start a table.</p></noscript>
+        <nav aria-label="Site policies" class="flex justify-center gap-4 text-sm">
+          <a href="/privacy/">Privacy Policy</a>
+          <a href="/terms/">Terms of Use</a>
+        </nav>
+      </main>
+    </div>
+    <div id="site-analytics" hidden></div>
     <script type="module" src="/src/main.jsx"></script>
+    <script type="module" src="/src/analytics.jsx"></script>
   </body>
 </html>

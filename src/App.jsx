@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { SocketProvider, useSocket } from './context/SocketContext';
 import { Lobby } from './components/Lobby';
 import { Table } from './components/Table';
@@ -10,130 +10,125 @@ import { cardAudio } from './utils/audio';
 
 function GameRoot() {
   const {
-    gameState,
-    mySeatIndex,
-    roomId,
-    playerName,
-    setPlayerName,
-    errorMsg,
-    createRoom,
-    joinRoom,
-    startGame,
-    placeBid,
-    playCard,
-    nextRound
+    connected, joining, gameState, mySeatIndex, profile, setPlayerName, setAvatar, errorMsg,
+    inviteCode, createRoom, joinRoom, leaveRoom, placeBid, playCard, nextRound, playAgain,
+    reaction, sendReaction
   } = useSocket();
 
-  const [showScoreboard, setShowScoreboard] = useState(false);
-  const [introDoneForRound, setIntroDoneForRound] = useState(0);
+  const [scoreboardForRound, setScoreboardForRound] = useState(null);
+  const [introDoneForRound, setIntroDoneForRound] = useState('');
+  const phase = gameState?.phase;
+  const roomId = gameState?.roomId;
+  const trumpSuit = gameState?.trumpSuit ?? '♠';
+  const roundKey = gameState && gameState.matchId + ':' + gameState.currentRound;
+  const finishIntro = useCallback(() => setIntroDoneForRound(roundKey), [roundKey]);
+  const myPlayer = gameState?.players[mySeatIndex];
+  const myResult = gameState?.matchResult?.find(result => result.id === myPlayer?.id);
+  const isRoundEnd = phase === 'ROUND_END';
+  const isGameOver = phase === 'GAME_OVER';
+  const winningMatch = isGameOver && myResult?.won && myResult?.eligible ? gameState.matchId : null;
+  const myRoundPenalty = gameState?.roundHistory.at(-1)?.scores[mySeatIndex]?.circle;
+  const lastCard = gameState?.currentTrick.at(-1)?.card;
+  const leadCard = gameState?.currentTrick[0]?.card;
+  const turapCut = lastCard?.suit === trumpSuit && leadCard?.suit !== trumpSuit ? lastCard.id : null;
 
-  // Trigger celebration confetti on game over if user won
   useEffect(() => {
-    if (gameState?.phase === 'GAME_OVER') {
-      const highestScore = Math.max(...gameState.totalScores);
-      if (gameState.totalScores[mySeatIndex] === highestScore) {
-        confetti({
-          particleCount: 150,
-          spread: 80,
-          origin: { y: 0.6 }
-        });
-      }
-    }
-  }, [gameState?.phase, gameState?.totalScores, mySeatIndex]);
+    if (winningMatch) confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 } });
+  }, [winningMatch]);
 
-  // Play audio when trick is won or round ends
   useEffect(() => {
-    if (gameState?.phase === 'TRICK_WON') {
-      cardAudio.playTrickWon();
-    } else if (gameState?.phase === 'ROUND_END') {
-      const myScore = gameState.roundHistory?.[gameState.roundHistory.length - 1]?.scores?.[mySeatIndex];
-      if (myScore?.circle) {
-        cardAudio.playCirclePenalty();
-      } else {
-        cardAudio.playTrickWon();
-      }
+    if (turapCut) cardAudio.playTurapCut();
+  }, [roundKey, turapCut]);
+
+  useEffect(() => {
+    if (phase === 'TRICK_WON') cardAudio.playTrickWon();
+    if (phase === 'ROUND_END') {
+      if (myRoundPenalty) cardAudio.playCirclePenalty();
+      else cardAudio.playTrickWon();
     }
-  }, [gameState?.phase, gameState?.lastTrickWinner, mySeatIndex]);
+  }, [phase, myRoundPenalty]);
 
-  const isInGame = gameState && gameState.phase !== 'LOBBY';
+  if (!gameState) {
+    return <Lobby
+      profile={profile} setPlayerName={setPlayerName} setAvatar={setAvatar}
+      onCreateRoom={createRoom} onJoinRoom={joinRoom} inviteCode={inviteCode}
+      connected={connected} joining={joining} errorMsg={errorMsg}
+    />;
+  }
 
-  // Check if cinematic intro should be shown for the current round
-  const shouldShowIntro = isInGame &&
-    gameState?.currentRound > 0 &&
-    gameState?.currentTrickIndex === 0 &&
-    introDoneForRound !== gameState?.currentRound;
-
-  // Bidding modal opens right after intro completes
-  const isMyBiddingTurn = !shouldShowIntro &&
-    gameState?.phase === 'BIDDING' &&
-    gameState.currentTurnIndex === mySeatIndex;
-
-  const isHost = gameState?.hostId && gameState.players[mySeatIndex]?.id === gameState.hostId;
-  const isRoundEnd = gameState?.phase === 'ROUND_END';
-  const isGameOver = gameState?.phase === 'GAME_OVER';
+  const shouldShowIntro = connected && phase === 'BIDDING' && introDoneForRound !== roundKey;
+  const leadPlayer = gameState.players[gameState.trumpSeatIndex];
+  const firstLead = gameState.trumpSeatIndex === mySeatIndex
+    ? 'You lead the first trick'
+    : leadPlayer && `${leadPlayer.name} leads the first trick`;
+  const isMyBiddingTurn = connected && !shouldShowIntro && phase === 'BIDDING'
+    && gameState.currentTurnIndex === mySeatIndex;
+  function exitTable() {
+    setScoreboardForRound(null);
+    leaveRoom();
+  }
 
   return (
     <div className="w-full min-h-screen bg-[#040d07] select-none">
-      {!isInGame ? (
-        <Lobby
-          playerName={playerName}
-          setPlayerName={setPlayerName}
-          onCreateRoom={createRoom}
-          onJoinRoom={joinRoom}
-          onStartGame={startGame}
-          gameState={gameState}
-          mySeatIndex={mySeatIndex}
-          roomId={roomId}
-          errorMsg={errorMsg}
-        />
-      ) : (
-        <Table
-          gameState={gameState}
-          mySeatIndex={mySeatIndex}
-          onPlayCard={playCard}
-          onOpenScoreboard={() => setShowScoreboard(true)}
-        />
-      )}
-
-      {/* Cinematic Turap Cut & Card Distribution Animation */}
-      {shouldShowIntro && (
-        <RoundStartCinematic
-          roundNumber={gameState.currentRound}
-          onComplete={() => setIntroDoneForRound(gameState.currentRound)}
-        />
-      )}
-
-      {/* Bidding Modal */}
-      <BiddingModal
-        isOpen={isMyBiddingTurn}
-        onSubmitBid={placeBid}
+      <Table
+        gameState={gameState}
+        mySeatIndex={mySeatIndex}
+        onPlayCard={playCard}
+        onOpenScoreboard={() => setScoreboardForRound(roundKey)}
+        onLeave={exitTable}
+        connected={connected}
+        reaction={reaction}
+        onReaction={sendReaction}
+        turapCut={turapCut}
+        trumpSuit={trumpSuit}
+        showingRoundIntro={shouldShowIntro}
       />
 
-      {/* Scoreboard Modal */}
-      {(showScoreboard || isRoundEnd || isGameOver) && (
+      {shouldShowIntro && (
+        <RoundStartCinematic
+          key={`intro:${roundKey}`}
+          roundNumber={gameState.currentRound}
+          trumpCard={gameState.trumpCard}
+          firstLead={firstLead}
+          onComplete={finishIntro}
+        />
+      )}
+
+      <BiddingModal key={roundKey} isOpen={isMyBiddingTurn} onSubmitBid={placeBid} />
+
+      {(scoreboardForRound === roundKey || isRoundEnd || isGameOver) && (
         <Scoreboard
-          roundHistory={gameState?.roundHistory || []}
-          players={gameState?.players || []}
-          totalScores={gameState?.totalScores || [0, 0, 0, 0]}
-          totalCircles={gameState?.totalCircles || [0, 0, 0, 0]}
+          roundHistory={gameState.roundHistory}
+          players={isGameOver ? gameState.matchResult : gameState.players}
+          totalScores={gameState.totalScores}
+          totalCircles={gameState.totalCircles}
+          groupStandings={gameState.groupStandings}
+          roomId={roomId}
+          myResult={myResult}
           isRoundEnd={isRoundEnd}
           isGameOver={isGameOver}
-          isHost={isHost}
-          onNextRound={() => {
-            setShowScoreboard(false);
-            nextRound();
+          isHost={myPlayer?.id === gameState.hostId}
+          connected={connected}
+          onNextRound={async () => {
+            const response = await (isGameOver ? playAgain() : nextRound());
+            if (response.success) setScoreboardForRound(null);
           }}
-          onClose={() => setShowScoreboard(false)}
+          onClose={() => setScoreboardForRound(null)}
+          onLeave={exitTable}
         />
+      )}
+
+      {(!connected || errorMsg) && (
+        <div role="status" className="pointer-events-none fixed inset-x-0 top-2 z-[100] px-3 text-center">
+          <span className="felt-toast inline-block">
+            {errorMsg || 'Reconnecting… A bot is covering your seat for up to 75 seconds.'}
+          </span>
+        </div>
       )}
     </div>
   );
 }
 
 export default function App() {
-  return (
-    <SocketProvider>
-      <GameRoot />
-    </SocketProvider>
-  );
+  return <SocketProvider><GameRoot /></SocketProvider>;
 }

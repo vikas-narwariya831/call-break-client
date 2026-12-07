@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
-import { ShieldAlert, Copy, Check, Play } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ShieldAlert } from 'lucide-react';
 import clsx from 'clsx';
 import { cardAudio } from '../utils/audio';
 import { Avatar } from './Avatar';
 import { Card } from './Card';
+import { DAILY_TARGET, dailyProgress } from '../utils/profile';
 
 const SHOWCASE = ['♥', '♣', '♠', '♦'];
 
@@ -21,87 +22,45 @@ const Logo = () => (
       ))}
     </div>
     <h1 className="game-logo">CALL BREAK</h1>
-    <p className="text-[11px] tracking-[0.4em] uppercase text-amber-200/70">Lakdi · Turap</p>
+    <p className="text-xs text-amber-200/80">Play Lakdi and Turap online</p>
   </div>
 );
 
 export const Lobby = ({
-  playerName,
+  profile,
   setPlayerName,
+  setAvatar,
   onCreateRoom,
   onJoinRoom,
-  onStartGame,
-  gameState,
-  mySeatIndex,
-  roomId,
+  inviteCode,
+  connected,
+  joining,
   errorMsg
 }) => {
-  const [joinCode, setJoinCode] = useState('');
-  const [copied, setCopied] = useState(false);
+  const [joinCode, setJoinCode] = useState(inviteCode);
   const [rounds, setRounds] = useState(5);
+  const [difficulty, setDifficulty] = useState('normal');
+  const [avatarPicker, setAvatarPicker] = useState(false);
+  const [now, setNow] = useState(() => new Date());
+  const { exactToday, streak } = dailyProgress(profile, now);
+  const busy = !connected || joining;
 
-  const handleCopyCode = () => {
-    cardAudio.playClick();
-    navigator.clipboard.writeText(roomId);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 15000);
+    return () => clearInterval(timer);
+  }, []);
 
   const create = (vsBots) => {
     cardAudio.playDealSwoosh();
-    onCreateRoom(playerName, vsBots, rounds);
+    onCreateRoom(vsBots, rounds, vsBots ? difficulty : 'normal');
   };
 
-  const isHost = gameState?.hostId && gameState?.players[mySeatIndex]?.id === gameState?.hostId;
-
-  // Waiting room
-  if (roomId && gameState) {
-    return (
-      <div className="room-bg flex min-h-[100dvh] items-center justify-center p-4 text-center select-none">
-        <div className="bid-panel w-full max-w-md p-6">
-          <p className="text-[11px] uppercase tracking-[0.3em] text-amber-200/70">Room Code</p>
-          <button onClick={handleCopyCode} className="mx-auto mt-1 flex items-center gap-3 cursor-pointer">
-            <span className="game-logo !text-4xl font-mono tracking-widest">{roomId}</span>
-            {copied ? <Check className="w-5 h-5 text-emerald-400" /> : <Copy className="w-5 h-5 text-amber-200" />}
-          </button>
-
-          <div className="grid grid-cols-4 gap-2 my-6">
-            {gameState.players.map((p, idx) => (
-              <div key={idx} className="flex flex-col items-center min-w-0">
-                <div className="portrait">
-                  {p ? <Avatar name={p.name} className="portrait-face" /> : <div className="portrait-face portrait-empty">?</div>}
-                </div>
-                <span className="mt-1 w-full truncate text-xs text-stone-200">
-                  {p ? p.name.replace(' (Bot)', '') : 'Waiting'}
-                </span>
-              </div>
-            ))}
-          </div>
-
-          {isHost ? (
-            <button
-              onClick={() => {
-                cardAudio.playDealSwoosh();
-                onStartGame();
-              }}
-              className="brass-button w-full py-3.5 flex items-center justify-center gap-2"
-            >
-              <Play className="w-5 h-5 fill-current" /> Deal Cards
-            </button>
-          ) : (
-            <p className="text-sm text-stone-300 animate-pulse">Waiting for the host to start...</p>
-          )}
-        </div>
-      </div>
-    );
-  }
-
-  // Main menu
   return (
-    <div className="room-bg flex min-h-[100dvh] flex-col items-center justify-center gap-5 p-4 text-center select-none">
+    <main className="room-bg flex min-h-[100dvh] flex-col items-center justify-center gap-5 p-4 text-center select-none">
       <Logo />
 
       <div className="w-full max-w-md space-y-3">
+        {joining && <p role="status" className="text-sm text-amber-200">Joining table {inviteCode}…</p>}
         {errorMsg && (
           <div className="p-3 rounded-xl bg-rose-950/70 border border-rose-500/40 text-rose-300 text-xs flex items-center gap-2">
             <ShieldAlert className="w-4 h-4 shrink-0" />
@@ -110,12 +69,13 @@ export const Lobby = ({
         )}
 
         <div className="bid-panel flex items-center gap-3 p-3">
-          <div className="portrait shrink-0">
-            <Avatar name={playerName} className="portrait-face" />
-          </div>
+          <button type="button" className="portrait shrink-0" aria-label="Choose avatar"
+            aria-expanded={avatarPicker} onClick={() => setAvatarPicker(open => !open)}>
+            <Avatar name={profile.name} avatar={profile.avatar} className="portrait-face" />
+          </button>
           <input
             type="text"
-            value={playerName}
+            value={profile.name}
             maxLength={14}
             onChange={(e) => setPlayerName(e.target.value)}
             placeholder="Your name"
@@ -139,8 +99,41 @@ export const Lobby = ({
           </div>
         </div>
 
+        {avatarPicker && (
+          <div className="bid-panel flex flex-wrap justify-center gap-2 p-3" aria-label="Avatar choices">
+            {Array.from({ length: 7 }, (_, index) => (
+              <button key={index} type="button" className={clsx('portrait portrait--small', profile.avatar === index && 'portrait--turn')}
+                aria-label={`Avatar ${index + 1}`} aria-pressed={profile.avatar === index} onClick={() => { setAvatar(index); setAvatarPicker(false); }}>
+                <Avatar name={profile.name} avatar={index} className="portrait-face" />
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div className="bid-panel space-y-2 p-3 text-left text-xs text-stone-200">
+          <div className="flex flex-wrap justify-between gap-2">
+            <span><strong className="text-white">{profile.wins}</strong> wins</span>
+            <span><strong className="text-white">{profile.exactBids}</strong> exact bids</span>
+            <span><strong className="text-white">{streak}</strong> day streak</span>
+          </div>
+          <div className="flex justify-between gap-2 border-t border-white/10 pt-2">
+            <span>Aaj {DAILY_TARGET} bid bilkul sahi karo</span>
+            <strong className="text-amber-300">{Math.min(exactToday, DAILY_TARGET)}/{DAILY_TARGET}</strong>
+          </div>
+        </div>
+
+        <label className="flex items-center justify-between gap-3 px-2 text-xs font-semibold text-stone-200">
+          Solo bot level
+          <select value={difficulty} onChange={event => setDifficulty(event.target.value)}
+            className="rounded-lg border border-amber-700/40 bg-[#14261a] px-3 py-2 text-white">
+            <option value="easy">Easy</option>
+            <option value="normal">Normal</option>
+            <option value="hard">Hard</option>
+          </select>
+        </label>
+
         <div className="grid grid-cols-2 gap-3">
-          <button onClick={() => create(true)} className="mode-tile mode-tile--green">
+          <button disabled={busy} onClick={() => create(true)} className="mode-tile mode-tile--green disabled:opacity-60">
             <div className="flex h-14 items-end justify-center">
               <div className="-mr-4 -rotate-12"><Card card={{ rank: 'K', suit: '♥' }} height={52} /></div>
               <div className="rotate-6"><Card card={{ rank: 'A', suit: '♠' }} height={52} /></div>
@@ -148,7 +141,7 @@ export const Lobby = ({
             <strong>Play Solo</strong>
             <span>Start instantly</span>
           </button>
-          <button onClick={() => create(false)} className="mode-tile mode-tile--blue">
+          <button disabled={busy} onClick={() => create(false)} className="mode-tile mode-tile--blue disabled:opacity-60">
             <div className="flex h-14 items-center justify-center">
               {['Aryan', 'Simran', 'Rohan'].map((name) => (
                 <div key={name} className="portrait portrait--small -mx-1">
@@ -161,7 +154,13 @@ export const Lobby = ({
           </button>
         </div>
 
-        <div className="bid-panel flex gap-2 p-3">
+        <form className="bid-panel flex gap-2 p-3" onSubmit={event => {
+          event.preventDefault();
+          if (!busy && joinCode.trim()) {
+            cardAudio.playClick();
+            onJoinRoom(joinCode);
+          }
+        }}>
           <input
             type="text"
             value={joinCode}
@@ -172,22 +171,28 @@ export const Lobby = ({
             className="min-w-0 flex-1 rounded-lg bg-black/40 border border-amber-700/40 px-3 py-2 text-center font-mono font-bold tracking-widest text-white outline-none focus:border-amber-300"
           />
           <button
-            onClick={() => {
-              if (joinCode) {
-                cardAudio.playClick();
-                onJoinRoom(joinCode, playerName);
-              }
-            }}
-            className="brass-button px-6"
+            type="submit"
+            disabled={busy || !joinCode.trim()}
+            className="brass-button px-6 disabled:opacity-60"
           >
             Join
           </button>
-        </div>
+        </form>
       </div>
 
       <p className="max-w-md text-[11px] leading-relaxed text-stone-400">
-        13 tricks a round · Spades is Turap · Make your bid for bid × 10 (+1 per extra trick), miss it for ⭕ and minus points
+        13 tricks a round · First Gulam (J) picks Turap and who leads first · Make your bid for bid × 10 (+1 per extra trick), miss it for ⭕ and minus points
       </p>
-    </div>
+      <footer>
+        <nav aria-label="Site policies" className="flex justify-center gap-5 text-xs text-stone-300">
+          <a className="rounded-sm py-2 hover:text-amber-200 focus-visible:outline-2 focus-visible:outline-offset-4" href="/privacy/">
+            Privacy Policy
+          </a>
+          <a className="rounded-sm py-2 hover:text-amber-200 focus-visible:outline-2 focus-visible:outline-offset-4" href="/terms/">
+            Terms of Use
+          </a>
+        </nav>
+      </footer>
+    </main>
   );
 };

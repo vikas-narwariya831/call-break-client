@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="strict-origin" />
+    <meta name="theme-color" content="#0c2c1e" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" href="/call-break-icon.svg" type="image/svg+xml" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="stylesheet" href="/src/legal.css" />
+  </head>
+  <body class="legal-page">
+    <div class="legal-shell">
+      <header class="legal-header">
+        <a class="legal-brand" href="/"><img src="/call-break-icon.svg" width="36" height="36" alt="" /> Call Break</a>
+        <a class="legal-back" href="/">← Back to the game</a>
+      </header>
+      <main>
+        <div class="legal-intro">
+          <h1>Privacy Policy</h1>
+          <p>What Call Break saves when you play, what your table can see, and how to clear your browser profile.</p>
+          <p class="legal-date">Updated <time datetime="2026-12-07">December 7, 2026</time></p>
+        </div>
+        <div class="legal-layout">
+          <nav class="legal-nav" aria-label="On this page">
+            <a href="#browser-profile">Browser profile</a>
+            <a href="#tables">Tables and scores</a>
+            <a href="#analytics">Analytics and providers</a>
+            <a href="#choices">Your choices</a>
+          </nav>
+          <article class="legal-document" aria-label="Privacy policy">
+            <section id="browser-profile">
+              <h2>Browser profile</h2>
+              <p>Call Break is playable without an account. Your browser stores your display name, avatar choice, a random profile key, and your game stats, including wins, exact bids and daily streaks. It also stores your current table in the tab session so the game can restore your seat after a short disconnect.</p>
+            </section>
+            <section id="tables">
+              <h2>Tables and scores</h2>
+              <p>The game server processes your profile key, room code, display name, avatar choice, bids, plays and preset reactions to run the table. Other players at your table can see your display name, avatar, reactions and the scores shown on the game scoreboard. Anyone with your table link can try to join an open seat.</p>
+              <p>Live games are held in server memory. Private table codes, display names, avatar choices, match and win totals, and an identifier derived from your profile key can be saved with group standings so the same group can return later. Hosting providers may process connection information, including IP addresses, to deliver and secure the service.</p>
+            </section>
+            <section id="analytics">
+              <h2>Analytics and providers</h2>
+              <p>When Vercel Web Analytics is enabled on the deployment, we use its cookieless page-view measurement to understand traffic. It can include the page path, referring site, approximate location, and browser or device information. We remove query strings and fragments from page URLs before sending them to analytics, which keeps room codes out of those URLs. We do not send profile keys, game moves or reactions as analytics events.</p>
+              <p>The game loads typefaces from Google Fonts. When you choose to share an invite or result through WhatsApp, the link or message is passed to WhatsApp so you can share it. Those services handle your requests under their own policies.</p>
+              <ul>
+                <li><a href="https://vercel.com/docs/analytics/privacy-policy" rel="noreferrer">Vercel Analytics privacy information</a></li>
+                <li><a href="https://policies.google.com/privacy" rel="noreferrer">Google Privacy Policy</a></li>
+                <li><a href="https://www.whatsapp.com/legal/privacy-policy" rel="noreferrer">WhatsApp Privacy Policy</a></li>
+              </ul>
+            </section>
+            <section id="choices">
+              <h2>Your choices</h2>
+              <p>You can choose a nickname, change your avatar, and decide who gets your table link. Clearing Call Break’s site data in your browser removes your saved profile, local stats and reconnect information from that browser. Group standings already kept by the game server can still appear at their table.</p>
+            </section>
+            <!-- legal-contact -->
+          </article>
+        </div>
+      </main>
+      <footer class="legal-footer">
+        <span>Call Break Online</span>
+        <nav aria-label="Site policies"><a href="/privacy/" aria-current="page">Privacy Policy</a><a href="/terms/">Terms of Use</a></nav>
+      </footer>
+    </div>
+    <div id="site-analytics" hidden></div>
+    <script type="module" src="/src/analytics.jsx"></script>
+  </body>
+</html>

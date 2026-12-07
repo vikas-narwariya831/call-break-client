@@ -114,6 +114,25 @@ class CardAudioEngine {
     } catch (_) {}
   }
 
+  playTurapCut() {
+    if (this.muted) return;
+    this.init();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    const tone = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    tone.type = 'triangle';
+    tone.frequency.setValueAtTime(720, now);
+    tone.frequency.exponentialRampToValueAtTime(175, now + 0.18);
+    gain.gain.setValueAtTime(0.16, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+    tone.connect(gain);
+    gain.connect(this.ctx.destination);
+    tone.start(now);
+    tone.stop(now + 0.22);
+  }
+
   // Glorious harp / victory chime on winning a trick
   playTrickWon() {
     if (this.muted) return;

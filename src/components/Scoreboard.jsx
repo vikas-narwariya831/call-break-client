@@ -3,17 +3,24 @@ import { Trophy, ArrowRight, RotateCcw, X } from 'lucide-react';
 import clsx from 'clsx';
 import { cardAudio } from '../utils/audio';
 import { Avatar } from './Avatar';
+import { ResultShare } from './ResultShare';
+import { inviteOnWhatsApp } from '../utils/share';
 
 export const Scoreboard = ({
   roundHistory = [],
   players = [],
   totalScores = [0, 0, 0, 0],
   totalCircles = [0, 0, 0, 0],
+  groupStandings = [],
+  roomId,
+  myResult,
   isRoundEnd = false,
   isGameOver = false,
   isHost = false,
+  connected,
   onNextRound,
-  onClose
+  onClose,
+  onLeave
 }) => {
   return (
     <div className="fixed inset-0 bg-black/85 backdrop-blur-lg flex items-center justify-center p-4 z-50 animate-in fade-in duration-200 select-none">
@@ -58,7 +65,7 @@ export const Scoreboard = ({
                 <li key={i} className={clsx('rank-row', isLeader && 'rank-row--first')}>
                   <span className="w-6 text-center font-black text-amber-300">{isLeader ? '👑' : rank}</span>
                   <div className="portrait portrait--small">
-                    <Avatar name={p?.name} className="portrait-face" />
+                    <Avatar name={p?.name} avatar={p?.avatar} className="portrait-face" />
                   </div>
                   <span className="min-w-0 flex-1 truncate text-sm font-bold text-stone-100">
                     {p?.name || `Seat ${i + 1}`}
@@ -69,6 +76,22 @@ export const Scoreboard = ({
               );
             })}
         </ol>
+
+        <section className="mb-4 rounded-2xl border border-white/10 bg-slate-950/70 p-3">
+          <h3 className="text-sm font-bold text-amber-200">Group scoreboard</h3>
+          {groupStandings.length ? (
+            <ul className="mt-2 divide-y divide-white/10 text-sm text-white">
+              {groupStandings.map(player => (
+                <li key={player.id} className="flex items-center justify-between gap-3 py-1.5">
+                  <span className="truncate">{player.name}</span>
+                  <span className="shrink-0 text-xs text-stone-300">
+                    <strong className="text-amber-300">{player.wins}</strong> wins / {player.matches} matches
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : <p className="mt-1 text-xs text-stone-400">Finish a match with friends to start the tally.</p>}
+        </section>
 
         {/* Round by Round Details Sheet */}
         <div className="shrink-0 overflow-x-auto border border-white/10 rounded-2xl bg-slate-950/70 p-3 shadow-inner">
@@ -97,7 +120,10 @@ export const Scoreboard = ({
                       R{round.roundNumber || round.roundIndex}
                     </td>
                     {round.scores.map((s, idx) => (
-                      <td key={idx} className="py-3 px-3 text-center">
+                      <td key={idx} className="py-3 px-3 text-center" title={s.playerName}>
+                        {s.playerName !== players[idx]?.name && (
+                          <div className="mb-1 text-stone-400">{s.playerName}</div>
+                        )}
                         <div className="flex items-center justify-center gap-2">
                           <span className="text-slate-400 text-[11px]">
                             ({s.bid}/{s.won})
@@ -121,25 +147,26 @@ export const Scoreboard = ({
           </table>
         </div>
 
-        {(isRoundEnd || isGameOver) && !isHost && (
+        {isRoundEnd && !isHost && (
           <p className="mt-5 text-center text-xs font-semibold text-slate-400">
-            Waiting for the host to {isGameOver ? 'start a new match' : 'deal the next round'}...
+            Waiting for the host to deal the next round…
           </p>
         )}
 
-        {/* Action Button for Round End or Game Over */}
-        {(isRoundEnd || isGameOver) && isHost && (
+        {(isGameOver || (isRoundEnd && isHost)) && (
           <div className="mt-5">
             <button
               onClick={() => {
                 cardAudio.playDealSwoosh();
                 onNextRound();
               }}
-              className="brass-button w-full py-3.5 flex items-center justify-center gap-2"
+              type="button"
+              disabled={!connected}
+              className="brass-button w-full py-3.5 flex items-center justify-center gap-2 disabled:opacity-60"
             >
               {isGameOver ? (
                 <>
-                  <RotateCcw className="w-5 h-5" /> Start New Match
+                  <RotateCcw className="w-5 h-5" /> Play again
                 </>
               ) : (
                 <>
@@ -147,6 +174,15 @@ export const Scoreboard = ({
                 </>
               )}
             </button>
+          </div>
+        )}
+        {isGameOver && myResult?.eligible && <ResultShare result={myResult} roomId={roomId} />}
+        {(isRoundEnd || isGameOver) && (
+          <div className="mt-3 flex flex-wrap justify-center gap-2">
+            <a className="hud-chip" href={inviteOnWhatsApp(roomId)} target="_blank" rel="noopener noreferrer">
+              Share on WhatsApp
+            </a>
+            <button type="button" className="hud-chip" onClick={onLeave}>Leave table</button>
           </div>
         )}
       </div>

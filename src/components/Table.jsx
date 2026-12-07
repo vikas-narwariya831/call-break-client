@@ -2,28 +2,41 @@ import React, { useState, useEffect } from 'react';
 import { PlayerSeat } from './PlayerSeat';
 import { TrickZone } from './TrickZone';
 import { Hand } from './Hand';
-import { Trophy, Volume2, VolumeX } from 'lucide-react';
+import { LogOut, MessageCircle, Share2, Trophy, Volume2, VolumeX } from 'lucide-react';
 import { cardAudio } from '../utils/audio';
+import { inviteOnWhatsApp } from '../utils/share';
 
 export const Table = ({
   gameState,
   mySeatIndex = 0,
   onPlayCard,
-  onOpenScoreboard
+  onOpenScoreboard,
+  onLeave,
+  connected,
+  reaction,
+  onReaction,
+  turapCut,
+  trumpSuit,
+  showingRoundIntro
 }) => {
   const [muted, setMuted] = useState(cardAudio.isMuted());
-  const [isDealingAnimation, setIsDealingAnimation] = useState(false);
+  const [completedDeal, setCompletedDeal] = useState(null);
+  const dealKey = gameState && gameState.matchId + ':' + gameState.currentRound;
+  const isDealingAnimation = !showingRoundIntro && gameState?.phase === 'BIDDING' && completedDeal !== dealKey;
+  const [reactionMenu, setReactionMenu] = useState(false);
+  const [expiredReaction, setExpiredReaction] = useState(null);
 
-  // Trigger dealing animation whenever a new round starts
   useEffect(() => {
-    if (gameState?.phase === 'BIDDING' && gameState?.currentTrickIndex === 0) {
-      setIsDealingAnimation(true);
-      const timer = setTimeout(() => {
-        setIsDealingAnimation(false);
-      }, 1200);
-      return () => clearTimeout(timer);
-    }
-  }, [gameState?.currentRound, gameState?.phase]);
+    if (!reaction) return;
+    const timer = setTimeout(() => setExpiredReaction(reaction), 2400);
+    return () => clearTimeout(timer);
+  }, [reaction]);
+
+  useEffect(() => {
+    if (!isDealingAnimation) return;
+    const timer = setTimeout(() => setCompletedDeal(dealKey), 1200);
+    return () => clearTimeout(timer);
+  }, [dealKey, isDealingAnimation]);
 
   if (!gameState) return null;
 
@@ -57,7 +70,7 @@ export const Table = ({
   const topIndex = (mySeatIndex + 2) % 4;
   const leftIndex = (mySeatIndex + 3) % 4;
 
-  const isMyTurn = currentTurnIndex === mySeatIndex && phase === 'PLAYING';
+  const isMyTurn = connected && currentTurnIndex === mySeatIndex && phase === 'PLAYING';
   const isTrickWonPhase = phase === 'TRICK_WON';
 
   const seatProps = (index) => ({
@@ -69,16 +82,18 @@ export const Table = ({
     won: tricksWon[index],
     totalScore: totalScores[index],
     circles: totalCircles[index],
-    bubble: phase === 'BIDDING' && bidsPlaced[index] ? `I'll take ${bids[index]}` : ''
+    bubble: reaction && reaction !== expiredReaction && reaction.seat === index
+      ? reaction.text
+      : phase === 'BIDDING' && bidsPlaced[index] ? `I'll take ${bids[index]}` : ''
   });
 
   return (
     <div className="room-bg relative w-full h-[100dvh] flex flex-col overflow-hidden select-none">
       {/* Top bar */}
-      <header className="relative z-30 flex items-center justify-between px-3 py-2">
+      <header className="relative z-30 flex flex-wrap items-center justify-between gap-1 px-3 py-2">
         <div className="hud-chip">
-          <span className="text-amber-300 text-base leading-none">♠</span>
           <span className="font-mono">#{roomId}</span>
+          <span className="text-amber-300 font-semibold">{trumpSuit} Turap</span>
         </div>
 
         <div className="hud-chip">
@@ -102,8 +117,33 @@ export const Table = ({
             <Trophy className="w-4 h-4 text-amber-300" />
             <span className="hidden sm:inline">Scores</span>
           </button>
+          <button type="button" onClick={onLeave} className="hud-chip" title="Leave table" aria-label="Leave table">
+            <LogOut className="h-4 w-4" />
+          </button>
         </div>
       </header>
+
+      <div className="relative z-30 flex flex-wrap items-start justify-between gap-1 px-3 pb-1">
+        <a className="hud-chip" href={inviteOnWhatsApp(roomId)} target="_blank" rel="noopener noreferrer">
+          <Share2 className="h-4 w-4 text-emerald-300" /> Share on WhatsApp
+        </a>
+        <div className="relative">
+          <button type="button" className="hud-chip" disabled={!connected}
+            onClick={() => setReactionMenu(open => !open)} aria-expanded={reactionMenu}>
+            <MessageCircle className="h-4 w-4 text-amber-300" /> Reactions
+          </button>
+          {connected && reactionMenu && (
+            <div className="bid-panel absolute right-0 top-full mt-1 flex w-52 flex-wrap gap-1 p-2">
+              {gameState.reactions.map((text, index) => (
+                <button type="button" key={text} className="hud-chip" onClick={() => {
+                  onReaction(index);
+                  setReactionMenu(false);
+                }}>{text}</button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
 
       {/* Table: wooden rail around felt, opponents seated on the rim */}
       <div className="relative flex-1 min-h-0 mx-1 sm:mx-6">
@@ -111,7 +151,7 @@ export const Table = ({
           <div className="table-felt">
             <div className="table-line" />
             <div className="table-emblem">
-              <span className="text-6xl sm:text-8xl leading-none">♠</span>
+              <span className="text-6xl sm:text-8xl leading-none">{trumpSuit}</span>
               <span className="text-[10px] sm:text-xs tracking-[0.5em]">CALL BREAK</span>
             </div>
           </div>
@@ -136,6 +176,8 @@ export const Table = ({
             players={players}
             lastTrickWinner={lastTrickWinner}
             isTrickWonPhase={isTrickWonPhase}
+            turapCut={turapCut}
+            trumpSuit={trumpSuit}
           />
         </div>
       </div>
@@ -146,13 +188,15 @@ export const Table = ({
           <PlayerSeat {...seatProps(mySeatIndex)} isMe bubbleSide="top" />
           {isMyTurn && <span className="felt-toast">Your turn</span>}
         </div>
-        <Hand
-          cards={myHand}
-          legalMoveIds={legalMoveIds}
-          onPlayCard={onPlayCard}
-          isMyTurn={isMyTurn}
-          isDealing={isDealingAnimation}
-        />
+        <div className={showingRoundIntro ? 'invisible w-full' : 'w-full'}>
+          <Hand
+            cards={myHand}
+            legalMoveIds={legalMoveIds}
+            onPlayCard={onPlayCard}
+            isMyTurn={isMyTurn}
+            isDealing={isDealingAnimation}
+          />
+        </div>
       </div>
     </div>
   );

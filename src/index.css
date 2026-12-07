@@ -80,6 +80,24 @@
 button.hud-chip { cursor: pointer; }
 button.hud-chip:hover { border-color: #d9b566; }
 
+.turap-cut {
+  animation: turap-cut 850ms ease-out both;
+}
+
+@keyframes turap-cut {
+  0% { opacity: 0; transform: translateY(10px) scale(.8); }
+  20%, 70% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-12px) scale(.95); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .turap-cut { animation-name: turap-cut-fade; }
+  @keyframes turap-cut-fade {
+    0%, 100% { opacity: 0; }
+    20%, 70% { opacity: 1; }
+  }
+}
+
 .portrait {
   --size: 46px;
   width: calc(var(--size) + 8px);
@@ -500,6 +518,134 @@ button.hud-chip:hover { border-color: #d9b566; }
 .mode-tile--green { background: linear-gradient(180deg, #22a45d, #0c4a2a); box-shadow: 0 6px 0 #062b18, 0 14px 24px rgba(0, 0, 0, 0.6); }
 .mode-tile--blue { background: linear-gradient(180deg, #3b82f6, #17336e); box-shadow: 0 6px 0 #0b1c40, 0 14px 24px rgba(0, 0, 0, 0.6); }
 
+.round-intro {
+  --reveal-drop: min(7dvh, 60px);
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.round-intro-light {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 55%, transparent 9%, rgba(8, 12, 8, 0.4) 48%, rgba(4, 8, 5, 0.68) 92%);
+  animation: round-intro-dim 200ms ease-out both;
+}
+
+.round-intro[data-stage="deal"] .round-intro-light {
+  animation: round-intro-undim 380ms ease-out both;
+}
+
+.round-intro-deck {
+  position: absolute;
+  transform: rotate(-9deg);
+}
+
+.turap-reveal {
+  position: relative;
+  display: grid;
+  place-items: center;
+  perspective: 750px;
+  animation: turap-approach 660ms cubic-bezier(0.17, 0.79, 0.28, 1) both;
+}
+
+.turap-reveal-card {
+  position: relative;
+  display: grid;
+  transform-style: preserve-3d;
+  animation: turap-flip 650ms cubic-bezier(0.16, 0.8, 0.33, 1) 85ms both;
+}
+
+.turap-reveal-back,
+.turap-reveal-face {
+  grid-area: 1 / 1;
+  border-radius: 7px;
+  backface-visibility: hidden;
+}
+
+.turap-reveal-face {
+  transform: rotateY(180deg);
+  box-shadow: 0 0 0 1px #dcaf61, 0 0 28px rgba(249, 193, 77, 0.52), 0 10px 26px #050705;
+}
+
+.turap-reveal-glow {
+  position: absolute;
+  width: calc(var(--reveal-height) * 2.1);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgba(239, 191, 83, 0.45), transparent 65%),
+    repeating-conic-gradient(from 10deg, transparent 0deg 32deg, rgba(252, 218, 140, 0.17) 34deg 36deg, transparent 40deg 60deg);
+  mask-image: radial-gradient(circle, #000 6%, transparent 70%);
+  animation: turap-halo 650ms ease-out 390ms both;
+}
+
+.round-intro-caption {
+  position: absolute;
+  top: calc(50% + var(--reveal-drop) + var(--reveal-height) * 0.5 + 12px);
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 11rem;
+  padding: 0.45rem 1.15rem;
+  border: 1px solid rgba(232, 190, 106, 0.4);
+  border-radius: 0.8rem;
+  background: rgba(10, 24, 17, 0.94);
+  color: #f4d48d;
+  text-align: center;
+  font-size: 0.75rem;
+  animation: turap-caption-in 260ms ease-out 400ms both;
+}
+
+.round-intro-caption strong {
+  color: #fff2cf;
+  font: 800 clamp(1.15rem, 5vw, 1.8rem)/1.15 'Cinzel', Georgia, serif;
+}
+
+.round-intro[data-stage="deal"] .round-intro-caption {
+  top: calc(50% + var(--reveal-height) * 0.38 + 12px);
+  animation-delay: 0ms;
+}
+
+.round-intro-skip {
+  position: absolute;
+  right: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  pointer-events: auto;
+}
+
+.round-intro-skip:focus-visible {
+  outline: 2px solid #f4d48d;
+  outline-offset: 3px;
+}
+
+.round-intro-flights {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+@keyframes round-intro-dim { from { opacity: 0; } }
+@keyframes round-intro-undim { to { opacity: 0; } }
+@keyframes turap-approach {
+  from { transform: translateY(-12px) scale(0.68) rotate(-9deg); }
+  to { transform: translateY(var(--reveal-drop)) scale(1) rotate(-4deg); }
+}
+@keyframes turap-flip { to { transform: rotateY(180deg); } }
+@keyframes turap-halo {
+  from { opacity: 0; transform: scale(0.55); }
+  40% { opacity: 1; }
+  to { opacity: 0.55; transform: scale(1.15); }
+}
+@keyframes turap-caption-in {
+  from { opacity: 0; transform: translateY(7px); }
+}
+
 .deal-flight {
   position: absolute;
   opacity: 0;
@@ -520,19 +666,16 @@ button.hud-chip:hover { border-color: #d9b566; }
   100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(0.6); }
 }
 
-.round-ribbon {
-  position: absolute;
-  top: calc(50% + 78px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 8px 34px;
-  color: #fde68a;
-  font-size: 12px;
-  background: linear-gradient(90deg, transparent, rgba(10, 7, 5, 0.92) 20% 80%, transparent);
-  animation: popIn 0.3s ease-out;
+@media (prefers-reduced-motion: reduce) {
+  .round-intro-light,
+  .turap-reveal,
+  .turap-reveal-card,
+  .round-intro-caption,
+  .animate-deal-card { animation: none; }
+  .turap-reveal { transform: translateY(var(--reveal-drop)); }
+  .turap-reveal-card { transform: rotateY(180deg); }
+  .turap-reveal-glow { display: none; }
 }
-.round-ribbon strong { font-family: 'Cinzel', serif; font-size: 22px; }
 
 .rank-row {
   display: flex;
