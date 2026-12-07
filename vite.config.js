@@ -11,12 +11,24 @@ const IMAGE_ALT = 'Call Break title with an ace of spades and a king of hearts o
 const PAGES = {
   '': { title: TITLE, description: DESCRIPTION },
   privacy: {
+    alternate: 'hi/privacy',
     title: 'Privacy Policy | Call Break Online',
     description: 'How Call Break Online handles browser profiles, private tables, group standings, and web analytics.'
   },
   terms: {
+    alternate: 'hi/terms',
     title: 'Terms of Use | Call Break Online',
     description: 'Rules for using Call Break Online, sharing private table links, and playing fairly.'
+  },
+  'hi/privacy': {
+    alternate: 'privacy',
+    title: 'गोपनीयता नीति | कॉल ब्रेक ऑनलाइन',
+    description: 'कॉल ब्रेक ऑनलाइन में ब्राउज़र प्रोफ़ाइल, निजी टेबल, ग्रुप स्कोर और वेब ऐनालिटिक्स की जानकारी।'
+  },
+  'hi/terms': {
+    alternate: 'terms',
+    title: 'उपयोग की शर्तें | कॉल ब्रेक ऑनलाइन',
+    description: 'कॉल ब्रेक ऑनलाइन में खेलने, निजी टेबल का लिंक भेजने और निष्पक्ष खेल के नियम।'
   }
 };
 
@@ -28,9 +40,11 @@ function siteMetadata(home, contactEmail) {
   return {
     name: 'call-break-site-metadata',
     transformIndexHtml(html, context) {
-      const page = context.path.split('/')[1];
-      const isLegal = page === 'privacy' || page === 'terms';
-      const { title, description } = isLegal ? PAGES[page] : PAGES[''];
+      const path = context.path.replace(/\/index\.html$/, '').replace(/^\/|\/$/g, '');
+      const page = Object.hasOwn(PAGES, path) ? path : '';
+      const isLegal = Boolean(page);
+      const isHindi = page.startsWith('hi/');
+      const { title, description, alternate } = PAGES[page];
       const canonical = isLegal ? new URL(page + '/', home).href : home;
       const tags = [
         { tag: 'title', children: title },
@@ -52,6 +66,12 @@ function siteMetadata(home, contactEmail) {
         meta('name', 'twitter:image', image),
         meta('name', 'twitter:image:alt', IMAGE_ALT)
       ];
+      if (alternate) {
+        tags.push(
+          { tag: 'link', attrs: { rel: 'alternate', hreflang: isHindi ? 'hi' : 'en', href: canonical } },
+          { tag: 'link', attrs: { rel: 'alternate', hreflang: isHindi ? 'en' : 'hi', href: new URL(alternate + '/', home).href } }
+        );
+      }
       if (!isLegal) {
         tags.push({
           tag: 'script',
@@ -61,7 +81,9 @@ function siteMetadata(home, contactEmail) {
       }
 
       const contact = contactEmail
-        ? `<section><h2>Contact</h2><p>For privacy requests or questions about these policies, email <a href="mailto:${encodeURIComponent(contactEmail).replace('%40', '@')}">${contactEmail}</a>.</p></section>`
+        ? `<section><h2>${isHindi ? 'संपर्क' : 'Contact'}</h2><p>${isHindi
+          ? 'गोपनीयता से जुड़े अनुरोध या इन नीतियों के बारे में सवाल भेजने के लिए ईमेल करें'
+          : 'For privacy requests or questions about these policies, email'} <a href="mailto:${encodeURIComponent(contactEmail).replace('%40', '@')}">${contactEmail}</a>.</p></section>`
         : '';
       return {
         html: html.replace('<!-- legal-contact -->', contact),
@@ -109,7 +131,9 @@ export default defineConfig(({ mode }) => {
         input: {
           game: fileURLToPath(new URL('./index.html', import.meta.url)),
           privacy: fileURLToPath(new URL('./privacy/index.html', import.meta.url)),
-          terms: fileURLToPath(new URL('./terms/index.html', import.meta.url))
+          terms: fileURLToPath(new URL('./terms/index.html', import.meta.url)),
+          hindiPrivacy: fileURLToPath(new URL('./hi/privacy/index.html', import.meta.url)),
+          hindiTerms: fileURLToPath(new URL('./hi/terms/index.html', import.meta.url))
         }
       }
     },

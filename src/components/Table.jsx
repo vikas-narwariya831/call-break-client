@@ -6,6 +6,8 @@ import { LogOut, MessageCircle, Trophy, Volume2, VolumeX } from 'lucide-react';
 import { cardAudio } from '../utils/audio';
 import { SUIT_NAMES } from '../utils/suits';
 import { ShareMenu } from './ShareMenu';
+import { LanguageSwitch } from './LanguageSwitch';
+import { useLanguage } from '../context/LanguageContext';
 
 export const Table = ({
   gameState,
@@ -20,6 +22,7 @@ export const Table = ({
   trumpSuit,
   showingRoundIntro
 }) => {
+  const { t } = useLanguage();
   const [muted, setMuted] = useState(cardAudio.isMuted());
   const [completedDeal, setCompletedDeal] = useState(null);
   const dealKey = gameState && gameState.matchId + ':' + gameState.currentRound;
@@ -85,8 +88,8 @@ export const Table = ({
     totalScore: totalScores[index],
     circles: totalCircles[index],
     bubble: reaction && reaction !== expiredReaction && reaction.seat === index
-      ? reaction.text
-      : phase === 'BIDDING' && bidsPlaced[index] ? `I'll take ${bids[index]}` : ''
+      ? t(reaction.text)
+      : phase === 'BIDDING' && bidsPlaced[index] ? t("I'll take {count}", { count: bids[index] }) : ''
   });
 
   return (
@@ -98,13 +101,13 @@ export const Table = ({
         </div>
 
         <div className="hud-chip">
-          <span>Round <strong className="text-amber-300">{currentRound}/{totalRounds}</strong></span>
+          <span>{t('Round')} <strong className="text-amber-300">{currentRound}/{totalRounds}</strong></span>
           <span className="text-white/20">|</span>
-          <span>Trick <strong className="text-amber-300">{Math.min(currentTrickIndex + 1, 13)}/13</strong></span>
+          <span>{t('Trick')} <strong className="text-amber-300">{Math.min(currentTrickIndex + 1, 13)}/13</strong></span>
         </div>
 
         <div className="flex items-center gap-2">
-          <button onClick={handleToggleMute} className="hud-chip" title={muted ? 'Unmute Sound' : 'Mute Sound'}>
+          <button onClick={handleToggleMute} className="hud-chip" title={t(muted ? 'Unmute Sound' : 'Mute Sound')}>
             {muted ? <VolumeX className="w-4 h-4 text-red-400" /> : <Volume2 className="w-4 h-4" />}
           </button>
           <button
@@ -113,29 +116,30 @@ export const Table = ({
               onOpenScoreboard();
             }}
             className="hud-chip"
-            title="Scorecard"
+            title={t('Scorecard')}
           >
             <Trophy className="w-4 h-4 text-amber-300" />
-            <span className="hidden sm:inline">Scores</span>
+            <span className="hidden sm:inline">{t('Scores')}</span>
           </button>
-          <button type="button" onClick={onLeave} className="hud-chip" title="Leave table" aria-label="Leave table">
+          <button type="button" onClick={onLeave} className="hud-chip" title={t('Leave table')} aria-label={t('Leave table')}>
             <LogOut className="h-4 w-4" />
           </button>
         </div>
+        <LanguageSwitch />
       </header>
 
       <div className="relative z-30 flex flex-wrap items-center justify-between gap-1 px-3 pb-1">
         <ShareMenu roomId={roomId} />
-        <div className="table-turap" role="group" aria-label={`Turap is ${SUIT_NAMES[trumpSuit]}`}>
+        <div className="table-turap" role="group" aria-label={t('Turap is {suit}', { suit: t(SUIT_NAMES[trumpSuit]) })}>
           <span className="table-turap-card" data-red={trumpSuit === '♥' || trumpSuit === '♦'}>
             {trumpCard?.rank}{trumpSuit}
           </span>
-          <span><strong>{SUIT_NAMES[trumpSuit]}</strong><small>Turap</small></span>
+          <span><strong>{t(SUIT_NAMES[trumpSuit])}</strong><small>{t('Turap')}</small></span>
         </div>
         <div className="relative">
           <button type="button" className="hud-chip" disabled={!connected}
             onClick={() => setReactionMenu(open => !open)} aria-expanded={reactionMenu}>
-            <MessageCircle className="h-4 w-4 text-amber-300" /> Reactions
+            <MessageCircle className="h-4 w-4 text-amber-300" /> {t('Reactions')}
           </button>
           {connected && reactionMenu && (
             <div className="bid-panel absolute right-0 top-full mt-1 flex w-52 flex-wrap gap-1 p-2">
@@ -143,7 +147,7 @@ export const Table = ({
                 <button type="button" key={text} className="hud-chip" onClick={() => {
                   onReaction(index);
                   setReactionMenu(false);
-                }}>{text}</button>
+                }}>{t(text)}</button>
               ))}
             </div>
           )}
@@ -157,7 +161,7 @@ export const Table = ({
             <div className="table-line" />
             <div className="table-emblem">
               <span className="text-6xl sm:text-8xl leading-none">{trumpSuit}</span>
-              <span className="text-[10px] sm:text-xs tracking-[0.5em]">CALL BREAK</span>
+              <span className="text-[10px] sm:text-xs uppercase">{t('Call Break')}</span>
             </div>
           </div>
         </div>
@@ -191,7 +195,7 @@ export const Table = ({
       <div className="relative z-30 flex flex-col items-center pb-1">
         <div className="flex items-center gap-3 -mt-4">
           <PlayerSeat {...seatProps(mySeatIndex)} isMe bubbleSide="top" />
-          {isMyTurn && <span className="felt-toast">Your turn</span>}
+          {isMyTurn && <span className="felt-toast">{t('Your turn')}</span>}
         </div>
         <div className={showingRoundIntro ? 'invisible w-full' : 'w-full'}>
           <Hand

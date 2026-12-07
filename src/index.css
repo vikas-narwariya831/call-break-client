@@ -11,6 +11,10 @@
     overflow-x: hidden;
     min-height: 100vh;
   }
+
+  html[lang="hi"] body {
+    font-family: 'Nirmala UI', 'Noto Sans Devanagari', system-ui, sans-serif;
+  }
 }
 
 /* ---------- Room and table materials ---------- */
@@ -497,6 +501,11 @@ button.hud-chip:hover { border-color: #d9b566; }
   background-clip: text;
   color: transparent;
   filter: drop-shadow(0 4px 3px rgba(0, 0, 0, 0.7));
+}
+
+html[lang="hi"] :is(.game-logo, .round-intro-caption strong) {
+  font-family: 'Nirmala UI', 'Noto Sans Devanagari', system-ui, sans-serif;
+  letter-spacing: normal;
 }
 
 .mode-tile {

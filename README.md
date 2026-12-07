@@ -29,7 +29,9 @@ when deploying to a different domain. The build uses it for the canonical
 homepage, social previews, `robots.txt`, and `sitemap.xml`. Invite links keep
 their room code for joining and point search engines to the homepage.
 
-The build includes static pages at `/privacy/` and `/terms/`. Set
+The English and Hindi switch is available in the lobby and at the table. The
+browser remembers the selection. The build includes static policy pages at
+`/privacy/`, `/terms/`, `/hi/privacy/` and `/hi/terms/`. Set
 `VITE_LEGAL_CONTACT_EMAIL` to a public inbox to show a contact link on both pages.
 
 Enable Web Analytics in the frontend project's Vercel dashboard and redeploy to

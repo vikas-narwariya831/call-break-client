@@ -5,10 +5,13 @@ import { cardAudio } from '../utils/audio';
 import { Avatar } from './Avatar';
 import { Card } from './Card';
 import { DAILY_TARGET, dailyProgress } from '../utils/profile';
+import { useLanguage } from '../context/LanguageContext';
+import { translateGameError } from '../utils/translations';
+import { LanguageSwitch } from './LanguageSwitch';
 
 const SHOWCASE = ['♥', '♣', '♠', '♦'];
 
-const Logo = () => (
+const Logo = ({ t }) => (
   <div className="flex flex-col items-center">
     <div className="flex justify-center mb-2">
       {SHOWCASE.map((suit, i) => (
@@ -21,8 +24,8 @@ const Logo = () => (
         </div>
       ))}
     </div>
-    <h1 className="game-logo">CALL BREAK</h1>
-    <p className="text-xs text-amber-200/80">Play Lakdi and Turap online</p>
+    <h1 className="game-logo uppercase">{t('Call Break')}</h1>
+    <p className="text-xs text-amber-200/80">{t('Play Lakdi and Turap online')}</p>
   </div>
 );
 
@@ -37,6 +40,8 @@ export const Lobby = ({
   joining,
   errorMsg
 }) => {
+  const { language, t } = useLanguage();
+  const legalPrefix = language === 'hi' ? '/hi' : '';
   const [joinCode, setJoinCode] = useState(inviteCode);
   const [rounds, setRounds] = useState(5);
   const [difficulty, setDifficulty] = useState('normal');
@@ -57,19 +62,20 @@ export const Lobby = ({
 
   return (
     <main className="room-bg flex min-h-[100dvh] flex-col items-center justify-center gap-5 p-4 text-center select-none">
-      <Logo />
+      <div className="flex w-full max-w-md justify-end"><LanguageSwitch /></div>
+      <Logo t={t} />
 
       <div className="w-full max-w-md space-y-3">
-        {joining && <p role="status" className="text-sm text-amber-200">Joining table {inviteCode}…</p>}
+        {joining && <p role="status" className="text-sm text-amber-200">{t('Joining table {code}…', { code: inviteCode })}</p>}
         {errorMsg && (
           <div className="p-3 rounded-xl bg-rose-950/70 border border-rose-500/40 text-rose-300 text-xs flex items-center gap-2">
             <ShieldAlert className="w-4 h-4 shrink-0" />
-            <span>{errorMsg}</span>
+            <span>{translateGameError(t, errorMsg)}</span>
           </div>
         )}
 
         <div className="bid-panel flex items-center gap-3 p-3">
-          <button type="button" className="portrait shrink-0" aria-label="Choose avatar"
+          <button type="button" className="portrait shrink-0" aria-label={t('Choose avatar')}
             aria-expanded={avatarPicker} onClick={() => setAvatarPicker(open => !open)}>
             <Avatar name={profile.name} avatar={profile.avatar} className="portrait-face" />
           </button>
@@ -78,11 +84,11 @@ export const Lobby = ({
             value={profile.name}
             maxLength={14}
             onChange={(e) => setPlayerName(e.target.value)}
-            placeholder="Your name"
-            aria-label="Your name"
+            placeholder={t('Your name')}
+            aria-label={t('Your name')}
             className="min-w-0 flex-1 rounded-lg bg-black/40 border border-amber-700/40 px-3 py-2 text-white font-semibold outline-none focus:border-amber-300"
           />
-          <div className="flex gap-1" title="Rounds">
+          <div className="flex gap-1" title={t('Rounds')}>
             {[3, 5].map((n) => (
               <button
                 key={n}
@@ -91,7 +97,7 @@ export const Lobby = ({
                   setRounds(n);
                 }}
                 className={clsx('poker-chip', rounds === n && 'poker-chip--selected')}
-                aria-label={`${n} rounds`}
+                aria-label={t('{count} rounds', { count: n })}
               >
                 {n}
               </button>
@@ -100,10 +106,10 @@ export const Lobby = ({
         </div>
 
         {avatarPicker && (
-          <div className="bid-panel flex flex-wrap justify-center gap-2 p-3" aria-label="Avatar choices">
+          <div role="group" className="bid-panel flex flex-wrap justify-center gap-2 p-3" aria-label={t('Avatar choices')}>
             {Array.from({ length: 7 }, (_, index) => (
               <button key={index} type="button" className={clsx('portrait portrait--small', profile.avatar === index && 'portrait--turn')}
-                aria-label={`Avatar ${index + 1}`} aria-pressed={profile.avatar === index} onClick={() => { setAvatar(index); setAvatarPicker(false); }}>
+                aria-label={t('Avatar {number}', { number: index + 1 })} aria-pressed={profile.avatar === index} onClick={() => { setAvatar(index); setAvatarPicker(false); }}>
                 <Avatar name={profile.name} avatar={index} className="portrait-face" />
               </button>
             ))}
@@ -112,23 +118,23 @@ export const Lobby = ({
 
         <div className="bid-panel space-y-2 p-3 text-left text-xs text-stone-200">
           <div className="flex flex-wrap justify-between gap-2">
-            <span><strong className="text-white">{profile.wins}</strong> wins</span>
-            <span><strong className="text-white">{profile.exactBids}</strong> exact bids</span>
-            <span><strong className="text-white">{streak}</strong> day streak</span>
+            <span><strong className="text-white">{profile.wins}</strong> {t('wins')}</span>
+            <span><strong className="text-white">{profile.exactBids}</strong> {t('exact bids')}</span>
+            <span><strong className="text-white">{streak}</strong> {t('day streak')}</span>
           </div>
           <div className="flex justify-between gap-2 border-t border-white/10 pt-2">
-            <span>Aaj {DAILY_TARGET} bid bilkul sahi karo</span>
+            <span>{t('Match {target} bids exactly today', { target: DAILY_TARGET })}</span>
             <strong className="text-amber-300">{Math.min(exactToday, DAILY_TARGET)}/{DAILY_TARGET}</strong>
           </div>
         </div>
 
         <label className="flex items-center justify-between gap-3 px-2 text-xs font-semibold text-stone-200">
-          Solo bot level
+          {t('Solo bot level')}
           <select value={difficulty} onChange={event => setDifficulty(event.target.value)}
             className="rounded-lg border border-amber-700/40 bg-[#14261a] px-3 py-2 text-white">
-            <option value="easy">Easy</option>
-            <option value="normal">Normal</option>
-            <option value="hard">Hard</option>
+            <option value="easy">{t('Easy')}</option>
+            <option value="normal">{t('Normal')}</option>
+            <option value="hard">{t('Hard')}</option>
           </select>
         </label>
 
@@ -138,8 +144,8 @@ export const Lobby = ({
               <div className="-mr-4 -rotate-12"><Card card={{ rank: 'K', suit: '♥' }} height={52} /></div>
               <div className="rotate-6"><Card card={{ rank: 'A', suit: '♠' }} height={52} /></div>
             </div>
-            <strong>Play Solo</strong>
-            <span>Start instantly</span>
+            <strong>{t('Play Solo')}</strong>
+            <span>{t('Start instantly')}</span>
           </button>
           <button disabled={busy} onClick={() => create(false)} className="mode-tile mode-tile--blue disabled:opacity-60">
             <div className="flex h-14 items-center justify-center">
@@ -149,8 +155,8 @@ export const Lobby = ({
                 </div>
               ))}
             </div>
-            <strong>Private Table</strong>
-            <span>Invite friends</span>
+            <strong>{t('Private Table')}</strong>
+            <span>{t('Invite friends')}</span>
           </button>
         </div>
 
@@ -165,8 +171,8 @@ export const Lobby = ({
             type="text"
             value={joinCode}
             onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
-            placeholder="ROOM CODE"
-            aria-label="Room code"
+            placeholder={t('Room code')}
+            aria-label={t('Room code')}
             maxLength={6}
             className="min-w-0 flex-1 rounded-lg bg-black/40 border border-amber-700/40 px-3 py-2 text-center font-mono font-bold tracking-widest text-white outline-none focus:border-amber-300"
           />
@@ -175,21 +181,21 @@ export const Lobby = ({
             disabled={busy || !joinCode.trim()}
             className="brass-button px-6 disabled:opacity-60"
           >
-            Join
+            {t('Join')}
           </button>
         </form>
       </div>
 
       <p className="max-w-md text-[11px] leading-relaxed text-stone-400">
-        13 tricks a round · First Gulam (J) picks Turap and who leads first · Make your bid for bid × 10 (+1 per extra trick), miss it for ⭕ and minus points
+        {t('13 tricks a round · First Gulam (J) picks Turap and who leads first · Make your bid for bid × 10 (+1 per extra trick), miss it for ⭕ and minus points')}
       </p>
       <footer>
-        <nav aria-label="Site policies" className="flex justify-center gap-5 text-xs text-stone-300">
-          <a className="rounded-sm py-2 hover:text-amber-200 focus-visible:outline-2 focus-visible:outline-offset-4" href="/privacy/">
-            Privacy Policy
+        <nav aria-label={t('Site policies')} className="flex justify-center gap-5 text-xs text-stone-300">
+          <a className="rounded-sm py-2 hover:text-amber-200 focus-visible:outline-2 focus-visible:outline-offset-4" href={`${legalPrefix}/privacy/`}>
+            {t('Privacy Policy')}
           </a>
-          <a className="rounded-sm py-2 hover:text-amber-200 focus-visible:outline-2 focus-visible:outline-offset-4" href="/terms/">
-            Terms of Use
+          <a className="rounded-sm py-2 hover:text-amber-200 focus-visible:outline-2 focus-visible:outline-offset-4" href={`${legalPrefix}/terms/`}>
+            {t('Terms of Use')}
           </a>
         </nav>
       </footer>

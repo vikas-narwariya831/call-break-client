@@ -4,6 +4,7 @@ import { CardBack } from './CardBack';
 import { cardAudio } from '../utils/audio';
 import { useViewport } from '../utils/useViewport';
 import { SUIT_NAMES } from '../utils/suits';
+import { useLanguage } from '../context/LanguageContext';
 
 const SEATS = ['bottom', 'left', 'top', 'right'];
 const FLIGHTS = 12;
@@ -13,8 +14,9 @@ const FLIGHT_MS = 450;
 const DEFAULT_CARD = { rank: 'A', suit: '♠' };
 
 export const RoundStartCinematic = ({ roundNumber = 1, trumpCard, firstLead, onComplete }) => {
+  const { t } = useLanguage();
   const revealedCard = trumpCard ?? DEFAULT_CARD;
-  const suitName = SUIT_NAMES[revealedCard.suit];
+  const suitName = t(SUIT_NAMES[revealedCard.suit]);
   const [dealing, setDealing] = useState(false);
   const [reducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const { width, height } = useViewport();
@@ -75,12 +77,12 @@ export const RoundStartCinematic = ({ roundNumber = 1, trumpCard, firstLead, onC
       )}
 
       <p className="round-intro-caption" role="status">
-        <span>Round {roundNumber} · {dealing ? 'Dealing cards' : 'Turap revealed'}</span>
-        <strong>{revealedCard.suit} {suitName} Turap</strong>
-        {!dealing && revealedCard.rank === 'J' && <span>First Gulam</span>}
+        <span>{t('Round {number}', { number: roundNumber })} · {t(dealing ? 'Dealing cards' : 'Turap revealed')}</span>
+        <strong>{t('{symbol} {suit} Turap', { symbol: revealedCard.suit, suit: suitName })}</strong>
+        {!dealing && revealedCard.rank === 'J' && <span>{t('First Gulam')}</span>}
         {firstLead && <span>{firstLead}</span>}
       </p>
-      <button type="button" className="hud-chip round-intro-skip" onClick={onComplete}>Skip animation</button>
+      <button type="button" className="hud-chip round-intro-skip" onClick={onComplete}>{t('Skip animation')}</button>
     </div>
   );
 };

@@ -7,8 +7,11 @@ import { Scoreboard } from './components/Scoreboard';
 import { RoundStartCinematic } from './components/RoundStartCinematic';
 import confetti from 'canvas-confetti';
 import { cardAudio } from './utils/audio';
+import { useLanguage } from './context/LanguageContext';
+import { translateGameError } from './utils/translations';
 
 function GameRoot() {
+  const { t } = useLanguage();
   const {
     connected, joining, gameState, mySeatIndex, profile, setPlayerName, setAvatar, errorMsg,
     inviteCode, createRoom, joinRoom, leaveRoom, placeBid, playCard, nextRound, playAgain,
@@ -59,8 +62,8 @@ function GameRoot() {
   const shouldShowIntro = connected && phase === 'BIDDING' && introDoneForRound !== roundKey;
   const leadPlayer = gameState.players[gameState.trumpSeatIndex];
   const firstLead = gameState.trumpSeatIndex === mySeatIndex
-    ? 'You lead the first trick'
-    : leadPlayer && `${leadPlayer.name} leads the first trick`;
+    ? t('You lead the first trick')
+    : leadPlayer && t('{name} leads the first trick', { name: leadPlayer.name });
   const isMyBiddingTurn = connected && !shouldShowIntro && phase === 'BIDDING'
     && gameState.currentTurnIndex === mySeatIndex;
   function exitTable() {
@@ -121,7 +124,7 @@ function GameRoot() {
       {(!connected || errorMsg) && (
         <div role="status" className="pointer-events-none fixed inset-x-0 top-2 z-[100] px-3 text-center">
           <span className="felt-toast inline-block">
-            {errorMsg || 'Reconnecting… A bot is covering your seat for up to 75 seconds.'}
+            {errorMsg ? translateGameError(t, errorMsg) : t('Reconnecting… A bot is covering your seat for up to 75 seconds.')}
           </span>
         </div>
       )}

@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Download } from 'lucide-react';
-import { inviteUrl, resultMessage } from '../utils/share';
+import { inviteUrl } from '../utils/share';
 import { ShareMenu } from './ShareMenu';
+import { useLanguage } from '../context/LanguageContext';
 
-function makeCard(score, won, roomId) {
+function makeCard(score, won, roomId, t) {
   const canvas = document.createElement('canvas');
   canvas.width = 1080;
   canvas.height = 1350;
@@ -21,14 +22,14 @@ function makeCard(score, won, roomId) {
   ctx.font = '150px serif';
   ctx.fillText('♠', 540, 300);
   ctx.font = 'bold 52px serif';
-  ctx.fillText('CALL BREAK', 540, 412);
+  ctx.fillText(t('Call Break').toUpperCase(), 540, 412);
   ctx.fillStyle = '#fff5d9';
   ctx.font = 'bold 230px sans-serif';
   ctx.fillText(String(score), 540, 710);
   ctx.font = 'bold 44px sans-serif';
-  ctx.fillText(won ? 'POINTS · WINNER' : 'POINTS', 540, 788);
+  ctx.fillText(t(won ? 'points · winner' : 'points').toUpperCase(), 540, 788);
   ctx.font = 'bold 47px sans-serif';
-  ctx.fillText(won ? 'Mujhe haraake dikhao!' : 'Agla game mere saath?', 540, 975, 930);
+  ctx.fillText(t(won ? 'Think you can beat me?' : 'Play the next game with me?'), 540, 975, 930);
   ctx.fillStyle = '#f0cc85';
   ctx.font = '32px sans-serif';
   ctx.fillText(inviteUrl(roomId), 540, 1130, 910);
@@ -36,22 +37,24 @@ function makeCard(score, won, roomId) {
 }
 
 export function ResultShare({ result, roomId }) {
+  const { language, t } = useLanguage();
   const [error, setError] = useState('');
-  const [card, setCard] = useState(null);
+  const [image, setImage] = useState(null);
   const { score, won } = result;
-  const message = resultMessage(result);
+  const message = t(won ? 'I won Call Break with {score} points! Think you can beat me?' : 'I scored {score} points in Call Break. Play the next game with me?', { score });
+  const card = image?.language === language ? image.file : null;
 
   useEffect(() => {
     let active = true;
-    makeCard(score, won, roomId).then(blob => {
+    makeCard(score, won, roomId, t).then(blob => {
       if (!active) return;
-      if (blob) setCard(new File([blob], 'call-break-result.png', { type: blob.type }));
+      if (blob) setImage({ language, file: new File([blob], 'call-break-result.png', { type: blob.type }) });
       else setError('Could not create the status card.');
     }).catch(() => {
       if (active) setError('Could not create the status card.');
     });
     return () => { active = false; };
-  }, [score, won, roomId]);
+  }, [score, won, roomId, language, t]);
 
   async function shareCard() {
     if (!card) return;
@@ -75,15 +78,15 @@ export function ResultShare({ result, roomId }) {
   return (
     <div className="mt-4 rounded-2xl border border-emerald-400/25 bg-emerald-950 p-3 text-center">
       <p className="text-sm font-bold text-amber-100">
-        {result.score} points · {result.won ? 'Mujhe haraake dikhao!' : 'Agla game mere saath?'}
+        {score} {t('points')} · {t(won ? 'Think you can beat me?' : 'Play the next game with me?')}
       </p>
       <div className="mt-2 flex flex-wrap justify-center gap-2">
         <ShareMenu roomId={roomId} label="Share result" title="Share match result" text={message} />
         <button type="button" onClick={shareCard} disabled={!card} className="hud-chip">
-          <Download className="h-4 w-4" /> {!card && !error ? 'Preparing card…' : 'Status card'}
+          <Download className="h-4 w-4" /> {t(!card && !error ? 'Preparing card…' : 'Status card')}
         </button>
       </div>
-      {error && <p role="status" className="mt-2 text-xs text-rose-300">{error}</p>}
+      {error && <p role="status" className="mt-2 text-xs text-rose-300">{t(error)}</p>}
     </div>
   );
 }
